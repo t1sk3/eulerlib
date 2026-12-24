@@ -1,6 +1,18 @@
 # Proposal: what, if anything, should go into v5
 
-Status: proposal, not implemented. Written against main at 43ee09c (after v4.1.1 was prepared). Nothing in this document changes v4.
+Status: decided for the optional packages (see Decision); the go-utils part is still a proposal. Written against main at 43ee09c (after v4.1.1 was prepared). Nothing in this document changes v4.
+
+## Decision (2026-12-24)
+
+The maintainer chose to move `plot`, `progress` and `stopwatch` into a **workbench module in this repository**, `github.com/t1sk3/eulerlib/workbench`. It starts at v1.0.0 with today's API, and the eulerlib v4 packages become deprecated wrappers around it. `geometry` stays in eulerlib, because it is mathematics. This is option 1C below, done as a nested module with its own path rather than a separate repository, and additively, so it needs no v5. The work is in #34 (the module) and #35 (the wrappers, draft).
+
+What building it showed:
+
+- **Type identity.** Aliasing the v4 types to the workbench types (`type Point2D[E] = wplot.Point2D[E]`) is not compatible: apidiff reports `Option`, `Point2D` and `Point3D` as changed, because their identity moves to another package. The v4 `plot` and `stopwatch` packages therefore keep their own types and convert. apidiff then finds no differences from v4.1.1.
+- **Dependencies during v4.** Because the wrappers require the workbench, eulerlib's module graph is unchanged during v4. `go list -m all` is identical apart from the workbench line. The dependency benefit measured in section 1 arrives only when a v5 drops the wrappers. Until then, the gain is one implementation, separate versioning for the tools, and a clear home for them.
+- **Release order.** The workbench must be tagged (`workbench/v1.0.0`) before eulerlib can require it. Since a deprecation needs a minor release, the eulerlib release after that is v4.2.0.
+
+The rest of this document is the analysis as it was written before the decision.
 
 ## Summary
 
