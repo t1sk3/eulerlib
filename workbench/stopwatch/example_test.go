@@ -5,7 +5,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/t1sk3/eulerlib/workbench/stopwatch"
+	"github.com/t1sk3/eulerlib/workbench/v2/stopwatch"
 )
 
 func ExampleStart() {

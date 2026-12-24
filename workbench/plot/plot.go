@@ -18,7 +18,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/t1sk3/go-utils/types/constraints"
+	"github.com/t1sk3/go-utils/core/constraints"
 )
 
 // Point2D is a single labeled data point to plot in two dimensions. Label

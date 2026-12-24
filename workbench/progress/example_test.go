@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/t1sk3/eulerlib/workbench/progress"
+	"github.com/t1sk3/eulerlib/workbench/v2/progress"
 	"github.com/t1sk3/go-utils/stream"
 )
 
