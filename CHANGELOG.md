@@ -4,6 +4,8 @@ All notable changes to eulerlib are documented here. This project follows [Seman
 
 ## Unreleased
 
+## v5.0.0 (2026-12-24)
+
 v5: the module path is `github.com/t1sk3/eulerlib/v5`. Function names and behaviour are unchanged; [docs/upgrading.md](docs/upgrading.md) says how to move.
 
 ### Changed
