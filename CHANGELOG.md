@@ -33,6 +33,10 @@ From a review of v4.0.0.
 
 - `primes.IsPrime` (and everything built on it: `NextPrime`, `PrevPrime`, `Sieve.IsPrime` above the sieve, `numtheory.ModSqrt`, ...) uses Miller–Rabin with the bases 2, 7 and 61 and plain 64-bit arithmetic for n < 2^32, instead of 12 bases with 128-bit products. That test is deterministic below 4,759,123,141. Testing every n below 5,000,000 went from 454 ms to 128 ms on an Apple M5; inputs of 2^32 and above are unchanged.
 
+### Documentation since v4.1.0
+
+- The readme is now an introduction: what eulerlib is, a quick start, the packages, streams, what is exact and what wraps (replacing the claim that everything is exact over the full 64-bit range), which function to choose with measured times, and what the go-utils v0 dependency means for you. The per-package tables moved to [docs/reference.md](docs/reference.md), which now lists every exported identifier; the v3 to v4 guide moved to [docs/upgrading.md](docs/upgrading.md); benchmarks are in [docs/performance.md](docs/performance.md); and [CONTRIBUTING.md](CONTRIBUTING.md) is new.
+
 ### Fixed since v4.1.0
 
 - `progress.Slice`, `N`, `Seq` and `Stream` filled the bar to its total when the loop ended early (a `break`, a `return` or a panic in the loop body), and `Seq` did the same for a sequence shorter than `total`: breaking at 10 of 100 ended on `100/100`. The last frame now shows the count reached, and is drawn even when the bar's redraw throttle would have skipped it. A loop that runs to the end still ends on the full count, and the completion newline from `WithWriter` is still written once. `Spinner` already showed the true count.
@@ -44,7 +48,7 @@ From a review of v4.0.0.
 
 ## v4.0.0
 
-The migration table, with code, is in [readme.md](readme.md#upgrading-from-v3).
+The migration table, with code, is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Breaking
 
@@ -116,7 +120,7 @@ No exported signatures change in this release.
 ### Breaking
 
 - The module path changed from `github.com/t1sk3/eulerlib/v2` to `github.com/t1sk3/eulerlib/v3`. Update every import accordingly.
-- `utils.Integer`, `utils.RealNumber`, `utils.Comparable`, `utils.SignedInteger`, `utils.UnsignedInteger`, `utils.Float`, `utils.Complex`, `utils.Number`, and `utils.SignedNumber` were removed. Every exported function that was constrained by one of them now uses the equivalent type from [`github.com/t1sk3/go-utils/types/constraints`](https://github.com/t1sk3/go-utils) — see the migration table in [readme.md](readme.md#type-constraints-and-upgrading-from-v2). Calling eulerlib's functions with concrete types (`int`, `int64`, `float64`, ...) is unaffected; only code that referenced eulerlib's constraint types directly needs updating.
+- `utils.Integer`, `utils.RealNumber`, `utils.Comparable`, `utils.SignedInteger`, `utils.UnsignedInteger`, `utils.Float`, `utils.Complex`, `utils.Number`, and `utils.SignedNumber` were removed. Every exported function that was constrained by one of them now uses the equivalent type from [`github.com/t1sk3/go-utils/types/constraints`](https://github.com/t1sk3/go-utils) — see the migration table in [the v3.0.0 readme](https://github.com/t1sk3/eulerlib/blob/v3.0.0/readme.md#type-constraints-and-upgrading-from-v2). Calling eulerlib's functions with concrete types (`int`, `int64`, `float64`, ...) is unaffected; only code that referenced eulerlib's constraint types directly needs updating.
 - `num_theory.ModInverse(a, m)` now returns `optional.Optional[E]` instead of `(E, bool)`.
 - `num_theory.CRT(remainders, moduli)` now returns `optional.Optional[pair.Pair[E, E]]` (the pair is `(x, M)`) instead of `(E, E, bool)`.
 - `utils`'s reflection-based type checks (`SameType`, `IsInteger`, ...) are unchanged and remain in the `utils` package.
