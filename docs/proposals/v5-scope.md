@@ -4,7 +4,7 @@ Status: decided for the optional packages (see Decision); the go-utils part is s
 
 ## Decision (2026-12-24)
 
-The maintainer chose to move `plot`, `progress` and `stopwatch` into a **workbench module in this repository**, `github.com/t1sk3/eulerlib/workbench`. It starts at v1.0.0 with today's API, and the eulerlib v4 packages become deprecated wrappers around it. `geometry` stays in eulerlib, because it is mathematics. This is option 1C below, done as a nested module with its own path rather than a separate repository, and additively, so it needs no v5. The work is in #34 (the module) and #35 (the wrappers, draft).
+The maintainer chose to move `plot`, `progress` and `stopwatch` into a **workbench module in this repository**, `github.com/t1sk3/eulerlib/workbench`. It starts at v1.0.0 with today's API, and the eulerlib v4 packages become deprecated wrappers around it. `geometry` stays in eulerlib, because it is mathematics. This is option 1C below, done as a nested module with its own path rather than a separate repository, and additively, so it needs no v5. The work is in #34 (the module) and #35 (the wrappers), released in v4.2.0.
 
 What building it showed:
 
