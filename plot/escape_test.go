@@ -1,21 +1,23 @@
-package plot
+package plot_test
 
 import (
 	"strings"
 	"testing"
+
+	"github.com/t1sk3/eulerlib/v4/plot"
 )
 
 // Caller-supplied strings end up inside a <script> element, so they must
 // not be able to close it or open a new one.
 func TestScatterEscapesMarkup(t *testing.T) {
 	const evil = `</script><script>alert(1)</script>&amp;`
-	opts := []Option{WithTitle(evil), WithXLabel(evil), WithYLabel(evil), WithZLabel(evil), WithColor(evil), WithTheme(evil)}
+	opts := []plot.Option{plot.WithTitle(evil), plot.WithXLabel(evil), plot.WithYLabel(evil), plot.WithZLabel(evil), plot.WithColor(evil), plot.WithTheme(evil)}
 
-	html2, err := Scatter2D([]Point2D[int]{{X: 1, Y: 2, Label: evil}}, "", opts...)
+	html2, err := plot.Scatter2D([]plot.Point2D[int]{{X: 1, Y: 2, Label: evil}}, "", opts...)
 	if err != nil {
 		t.Fatal(err)
 	}
-	html3, err := Scatter3D([]Point3D[int]{{X: 1, Y: 2, Z: 3, Label: evil}}, "", opts...)
+	html3, err := plot.Scatter3D([]plot.Point3D[int]{{X: 1, Y: 2, Z: 3, Label: evil}}, "", opts...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,17 +40,17 @@ func TestScatterEscapesMarkup(t *testing.T) {
 	}
 
 	// Plain labels are untouched.
-	html, err := Scatter2D([]Point2D[int]{{X: 1, Y: 2, Label: "a b"}}, "", WithTitle("y = x^2"))
+	html, err := plot.Scatter2D([]plot.Point2D[int]{{X: 1, Y: 2, Label: "a b"}}, "", plot.WithTitle("y = x^2"))
 	if err != nil || !strings.Contains(html, `"name":"a b"`) || !strings.Contains(html, `"text":"y = x^2"`) {
 		t.Errorf("plain strings changed: %v", err)
 	}
 }
 
 func TestSaveCSVReportsErrors(t *testing.T) {
-	if err := SaveCSV2D([]Point2D[int]{{X: 1, Y: 2}}, t.TempDir()); err == nil {
+	if err := plot.SaveCSV2D([]plot.Point2D[int]{{X: 1, Y: 2}}, t.TempDir()); err == nil {
 		t.Error("SaveCSV2D to a directory should fail")
 	}
-	if err := SaveCSV3D([]Point3D[int]{{X: 1, Y: 2, Z: 3}}, t.TempDir()); err == nil {
+	if err := plot.SaveCSV3D([]plot.Point3D[int]{{X: 1, Y: 2, Z: 3}}, t.TempDir()); err == nil {
 		t.Error("SaveCSV3D to a directory should fail")
 	}
 }

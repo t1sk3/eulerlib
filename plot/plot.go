@@ -1,148 +1,96 @@
-// Package plot renders small sets of 2D and 3D data points as interactive,
-// browser-based scatter plots. Charts are built with Apache ECharts (via
-// go-echarts/go-echarts, and its echarts-gl extension for 3D) and written
-// out as a single HTML file — open it in a browser to hover points for a
-// tooltip, scroll/drag to zoom and pan, and, for Scatter3D, drag to orbit
-// the 3D view.
+// Package plot forwards to [github.com/t1sk3/eulerlib/workbench/plot],
+// which renders 2D and 3D scatter plots as HTML files and exports points as
+// CSV. The API and behaviour are the same; see that package for the
+// documentation.
 //
-// The file holds the data and chart options, but loads the ECharts
-// scripts from go-echarts' asset host (go-echarts.github.io), so viewing
-// it needs network access.
-//
-// Titles, axis captions, colors and point labels are escaped before they
-// are embedded in the page, so they are safe to take from untrusted data.
+// Deprecated: Import github.com/t1sk3/eulerlib/workbench/plot instead. This
+// package is kept so that existing code keeps compiling, and will be removed
+// in eulerlib v5.
 package plot
 
 import (
-	"fmt"
-	"os"
-	"strings"
+	"iter"
 
+	wplot "github.com/t1sk3/eulerlib/workbench/plot"
 	"github.com/t1sk3/go-utils/types/constraints"
+	"github.com/t1sk3/go-utils/types/pair"
+	"github.com/t1sk3/go-utils/types/vector"
 )
 
-// Point2D is a single labeled data point to plot in two dimensions. Label
-// is optional — leave it empty to plot a bare point (it still shows its
-// coordinates in the hover tooltip).
-type Point2D[E constraints.Number] struct {
-	X, Y  E
-	Label string
+// Option is [wplot.Option].
+type Option = wplot.Option
+
+// Point2D is [wplot.Point2D].
+type Point2D[E constraints.Number] = wplot.Point2D[E]
+
+// Point3D is [wplot.Point3D].
+type Point3D[E constraints.Number] = wplot.Point3D[E]
+
+// Scatter2D calls [wplot.Scatter2D].
+func Scatter2D[E constraints.Number](points []Point2D[E], path string, opts ...Option) (string, error) {
+	return wplot.Scatter2D(points, path, opts...)
 }
 
-// Point3D is a single labeled data point to plot in three dimensions.
-// Label is optional — leave it empty to plot a bare point (it still shows
-// its coordinates in the hover tooltip).
-type Point3D[E constraints.Number] struct {
-	X, Y, Z E
-	Label   string
+// Scatter3D calls [wplot.Scatter3D].
+func Scatter3D[E constraints.Number](points []Point3D[E], path string, opts ...Option) (string, error) {
+	return wplot.Scatter3D(points, path, opts...)
 }
 
-// config holds the rendering options built up by Option funcs.
-type config struct {
-	title                  string
-	xLabel, yLabel, zLabel string
-	width, height          string
-	pointSize              float32
-	color                  string
-	theme                  string
+// SaveCSV2D calls [wplot.SaveCSV2D].
+func SaveCSV2D[E constraints.Number](points []Point2D[E], path string) error {
+	return wplot.SaveCSV2D(points, path)
 }
 
-// Option configures a plot. Pass zero or more to Scatter2D/Scatter3D; any
-// left unset fall back to sane defaults.
-type Option func(*config)
-
-// WithTitle sets the title drawn above the chart.
-func WithTitle(title string) Option {
-	return func(c *config) { c.title = title }
+// SaveCSV3D calls [wplot.SaveCSV3D].
+func SaveCSV3D[E constraints.Number](points []Point3D[E], path string) error {
+	return wplot.SaveCSV3D(points, path)
 }
 
-// WithXLabel sets the x-axis caption.
-func WithXLabel(label string) Option {
-	return func(c *config) { c.xLabel = label }
+// PointFromPair calls [wplot.PointFromPair].
+func PointFromPair[E constraints.Number](p pair.Pair[E, E], label string) Point2D[E] {
+	return wplot.PointFromPair(p, label)
 }
 
-// WithYLabel sets the y-axis caption.
-func WithYLabel(label string) Option {
-	return func(c *config) { c.yLabel = label }
+// PointFromVec2 calls [wplot.PointFromVec2].
+func PointFromVec2[E constraints.Number](v vector.Vec2[E], label string) Point2D[E] {
+	return wplot.PointFromVec2(v, label)
 }
 
-// WithZLabel sets the z-axis caption. It has no effect on Scatter2D.
-func WithZLabel(label string) Option {
-	return func(c *config) { c.zLabel = label }
+// PointFromVec3 calls [wplot.PointFromVec3].
+func PointFromVec3[E constraints.Number](v vector.Vec3[E], label string) Point3D[E] {
+	return wplot.PointFromVec3(v, label)
 }
 
-// WithSize sets the rendered chart's canvas size in pixels.
-func WithSize(width, height int) Option {
-	return func(c *config) {
-		c.width = fmt.Sprintf("%dpx", width)
-		c.height = fmt.Sprintf("%dpx", height)
-	}
+// Points2D calls [wplot.Points2D].
+func Points2D[E constraints.Number](seq iter.Seq[vector.Vec2[E]]) []Point2D[E] {
+	return wplot.Points2D(seq)
 }
 
-// WithPointSize sets the diameter, in pixels, of the marker drawn for each
-// point.
-func WithPointSize(size float32) Option {
-	return func(c *config) { c.pointSize = size }
+// Points3D calls [wplot.Points3D].
+func Points3D[E constraints.Number](seq iter.Seq[vector.Vec3[E]]) []Point3D[E] {
+	return wplot.Points3D(seq)
 }
 
-// WithColor sets the marker color for the whole series. Any valid CSS
-// color (name or hex code) is accepted; leave unset to use ECharts'
-// default palette color.
-func WithColor(color string) Option {
-	return func(c *config) { c.color = color }
-}
+// WithTitle calls [wplot.WithTitle].
+func WithTitle(title string) Option { return wplot.WithTitle(title) }
 
-// WithTheme selects one of ECharts' built-in themes, e.g. "dark",
-// "vintage", "macarons", "infographic", "shine", "roma", or "westeros".
-// Left unset, the default light theme is used.
-func WithTheme(theme string) Option {
-	return func(c *config) { c.theme = theme }
-}
+// WithXLabel calls [wplot.WithXLabel].
+func WithXLabel(label string) Option { return wplot.WithXLabel(label) }
 
-func newConfig(opts ...Option) config {
-	cfg := config{
-		width:     "900px",
-		height:    "600px",
-		pointSize: 10,
-	}
-	for _, opt := range opts {
-		opt(&cfg)
-	}
-	return cfg
-}
+// WithYLabel calls [wplot.WithYLabel].
+func WithYLabel(label string) Option { return wplot.WithYLabel(label) }
 
-// pageTitle returns the browser tab title: the chart title if set, or a
-// generic fallback.
-func pageTitle(title string) string {
-	if title != "" {
-		return title
-	}
-	return "eulerlib plot"
-}
+// WithZLabel calls [wplot.WithZLabel].
+func WithZLabel(label string) Option { return wplot.WithZLabel(label) }
 
-// go-echarts embeds the chart options in a <script> element as JSON without
-// escaping HTML, so a string containing "</script>" would end the script
-// and inject markup. guard swaps the characters that matter for Unicode
-// noncharacters (which pass through JSON encoding untouched), and unguard
-// turns those into JSON \u escapes in the rendered page, where they decode
-// back to the original characters inside the string.
-var (
-	guarder   = strings.NewReplacer("<", "\uFDD0", ">", "\uFDD1", "&", "\uFDD2")
-	unguarder = strings.NewReplacer("\uFDD0", `\u003c`, "\uFDD1", `\u003e`, "\uFDD2", `\u0026`)
-)
+// WithColor calls [wplot.WithColor].
+func WithColor(color string) Option { return wplot.WithColor(color) }
 
-// guard prepares s for embedding in the chart options; the rendered page
-// must go through unguard.
-func guard(s string) string { return guarder.Replace(s) }
+// WithPointSize calls [wplot.WithPointSize].
+func WithPointSize(size float32) Option { return wplot.WithPointSize(size) }
 
-// unguard finishes what guard started on a rendered page.
-func unguard(html string) string { return unguarder.Replace(html) }
+// WithSize calls [wplot.WithSize].
+func WithSize(width, height int) Option { return wplot.WithSize(width, height) }
 
-// writeFile writes content to path if path is non-empty; the empty path is
-// a no-op so callers can request just the returned HTML string.
-func writeFile(path, content string) error {
-	if path == "" {
-		return nil
-	}
-	return os.WriteFile(path, []byte(content), 0644)
-}
+// WithTheme calls [wplot.WithTheme].
+func WithTheme(theme string) Option { return wplot.WithTheme(theme) }

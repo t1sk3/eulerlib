@@ -1,21 +1,23 @@
-package plot
+package plot_test
 
 import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/t1sk3/eulerlib/v4/plot"
 )
 
 func TestSaveCSV2D(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "points.csv")
 
-	points := []Point2D[int]{
+	points := []plot.Point2D[int]{
 		{X: 1, Y: 2, Label: "A"},
 		{X: -3, Y: 4},
 	}
-	if err := SaveCSV2D(points, path); err != nil {
+	if err := plot.SaveCSV2D(points, path); err != nil {
 		t.Fatalf("SaveCSV2D returned error: %v", err)
 	}
 
@@ -32,11 +34,11 @@ func TestSaveCSV3D(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "points.csv")
 
-	points := []Point3D[float64]{
+	points := []plot.Point3D[float64]{
 		{X: 1.5, Y: 2.5, Z: 3.5, Label: "A"},
 		{X: 0, Y: 0, Z: 0},
 	}
-	if err := SaveCSV3D(points, path); err != nil {
+	if err := plot.SaveCSV3D(points, path); err != nil {
 		t.Fatalf("SaveCSV3D returned error: %v", err)
 	}
 
@@ -56,8 +58,8 @@ func TestSaveCSV2DLargeIntPrecision(t *testing.T) {
 	path := filepath.Join(dir, "points.csv")
 
 	const big int64 = 9007199254740993 // 2^53 + 1, not exactly representable as float64
-	points := []Point2D[int64]{{X: big, Y: 1}}
-	if err := SaveCSV2D(points, path); err != nil {
+	points := []plot.Point2D[int64]{{X: big, Y: 1}}
+	if err := plot.SaveCSV2D(points, path); err != nil {
 		t.Fatalf("SaveCSV2D returned error: %v", err)
 	}
 
@@ -71,7 +73,7 @@ func TestSaveCSV2DEmptyPoints(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "points.csv")
 
-	if err := SaveCSV2D([]Point2D[int]{}, path); err != nil {
+	if err := plot.SaveCSV2D([]plot.Point2D[int]{}, path); err != nil {
 		t.Fatalf("SaveCSV2D returned error: %v", err)
 	}
 	rows := readCSV(t, path)
@@ -79,14 +81,14 @@ func TestSaveCSV2DEmptyPoints(t *testing.T) {
 }
 
 func TestSaveCSV2DInvalidPath(t *testing.T) {
-	err := SaveCSV2D([]Point2D[int]{{X: 1, Y: 1}}, filepath.Join(t.TempDir(), "missing-dir", "points.csv"))
+	err := plot.SaveCSV2D([]plot.Point2D[int]{{X: 1, Y: 1}}, filepath.Join(t.TempDir(), "missing-dir", "points.csv"))
 	if err == nil {
 		t.Fatalf("expected an error writing to a nonexistent directory")
 	}
 }
 
 func TestSaveCSV3DInvalidPath(t *testing.T) {
-	err := SaveCSV3D([]Point3D[int]{{X: 1, Y: 1, Z: 1}}, filepath.Join(t.TempDir(), "missing-dir", "points.csv"))
+	err := plot.SaveCSV3D([]plot.Point3D[int]{{X: 1, Y: 1, Z: 1}}, filepath.Join(t.TempDir(), "missing-dir", "points.csv"))
 	if err == nil {
 		t.Fatalf("expected an error writing to a nonexistent directory")
 	}

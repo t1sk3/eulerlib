@@ -1,56 +1,32 @@
-// Package stopwatch provides a tiny timing helper for benchmarking
-// brute-force solutions: how long did that loop actually take?
+// Package stopwatch forwards to
+// [github.com/t1sk3/eulerlib/workbench/stopwatch], a small helper for
+// timing a run. The API and behaviour are the same; see that package for the
+// documentation.
+//
+// Deprecated: Import github.com/t1sk3/eulerlib/workbench/stopwatch instead.
+// This package is kept so that existing code keeps compiling, and will be
+// removed in eulerlib v5.
 package stopwatch
 
 import (
-	"fmt"
 	"io"
-	"os"
 	"time"
+
+	wstopwatch "github.com/t1sk3/eulerlib/workbench/stopwatch"
 )
 
-// config holds the settings a Stopwatch call can be tuned with via Option.
-type config struct {
-	writer io.Writer
-}
+// Option is [wstopwatch.Option].
+type Option = wstopwatch.Option
 
-// Option configures a stopwatch.
-type Option func(*config)
-
-// WithWriter sets where the elapsed-time line is printed (default os.Stderr).
-func WithWriter(w io.Writer) Option {
-	return func(c *config) { c.writer = w }
-}
-
-// Start begins timing and returns a Stop function. Calling Stop prints
-// "<label>: <elapsed>" to the configured writer and returns the elapsed
-// duration. The common pattern is to defer it, timing everything up to the
-// end of the enclosing function:
-//
-//	defer stopwatch.Start("part 2")()
-//
-// Or capture the returned duration directly:
-//
-//	stop := stopwatch.Start("brute force")
-//	... // do the work
-//	elapsed := stop()
+// Start calls [wstopwatch.Start].
 func Start(label string, opts ...Option) func() time.Duration {
-	cfg := config{writer: os.Stderr}
-	for _, opt := range opts {
-		opt(&cfg)
-	}
-	begin := time.Now()
-	return func() time.Duration {
-		elapsed := time.Since(begin)
-		fmt.Fprintf(cfg.writer, "%s: %s\n", label, elapsed)
-		return elapsed
-	}
+	return wstopwatch.Start(label, opts...)
 }
 
-// Time runs fn, prints "<label>: <elapsed>" the same way Start's returned
-// function does, and returns the elapsed duration.
+// Time calls [wstopwatch.Time].
 func Time(label string, fn func(), opts ...Option) time.Duration {
-	stop := Start(label, opts...)
-	fn()
-	return stop()
+	return wstopwatch.Time(label, fn, opts...)
 }
+
+// WithWriter calls [wstopwatch.WithWriter].
+func WithWriter(w io.Writer) Option { return wstopwatch.WithWriter(w) }

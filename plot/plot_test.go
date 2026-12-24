@@ -1,19 +1,21 @@
-package plot
+package plot_test
 
 import (
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/t1sk3/eulerlib/v4/plot"
 )
 
 func TestScatter2DBasic(t *testing.T) {
-	pts := []Point2D[int]{
+	pts := []plot.Point2D[int]{
 		{X: 1, Y: 1, Label: "A"},
 		{X: 2, Y: 4},
 		{X: 3, Y: 9, Label: "C"},
 	}
-	html, err := Scatter2D(pts, "", WithTitle("y = x^2"), WithXLabel("x"), WithYLabel("y"))
+	html, err := plot.Scatter2D(pts, "", plot.WithTitle("y = x^2"), plot.WithXLabel("x"), plot.WithYLabel("y"))
 	if err != nil {
 		t.Fatalf("Scatter2D returned error: %v", err)
 	}
@@ -44,9 +46,9 @@ func TestScatter2DBasic(t *testing.T) {
 func TestScatter2DWritesFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "out.html")
-	pts := []Point2D[float64]{{X: 0, Y: 0}, {X: 1, Y: 1}}
+	pts := []plot.Point2D[float64]{{X: 0, Y: 0}, {X: 1, Y: 1}}
 
-	html, err := Scatter2D(pts, path)
+	html, err := plot.Scatter2D(pts, path)
 	if err != nil {
 		t.Fatalf("Scatter2D returned error: %v", err)
 	}
@@ -61,14 +63,14 @@ func TestScatter2DWritesFile(t *testing.T) {
 }
 
 func TestScatter2DEmptyPath(t *testing.T) {
-	pts := []Point2D[int]{{X: 0, Y: 0}}
-	if _, err := Scatter2D(pts, ""); err != nil {
+	pts := []plot.Point2D[int]{{X: 0, Y: 0}}
+	if _, err := plot.Scatter2D(pts, ""); err != nil {
 		t.Fatalf("Scatter2D returned error: %v", err)
 	}
 }
 
 func TestScatter2DEmptyPoints(t *testing.T) {
-	html, err := Scatter2D([]Point2D[int]{}, "")
+	html, err := plot.Scatter2D([]plot.Point2D[int]{}, "")
 	if err != nil {
 		t.Fatalf("Scatter2D returned error: %v", err)
 	}
@@ -78,12 +80,12 @@ func TestScatter2DEmptyPoints(t *testing.T) {
 }
 
 func TestScatter2DCustomOptions(t *testing.T) {
-	pts := []Point2D[int]{{X: 1, Y: 2}}
-	html, err := Scatter2D(pts, "",
-		WithSize(400, 300),
-		WithPointSize(20),
-		WithColor("#ff0000"),
-		WithTheme("vintage"),
+	pts := []plot.Point2D[int]{{X: 1, Y: 2}}
+	html, err := plot.Scatter2D(pts, "",
+		plot.WithSize(400, 300),
+		plot.WithPointSize(20),
+		plot.WithColor("#ff0000"),
+		plot.WithTheme("vintage"),
 	)
 	if err != nil {
 		t.Fatalf("Scatter2D returned error: %v", err)
@@ -96,12 +98,12 @@ func TestScatter2DCustomOptions(t *testing.T) {
 }
 
 func TestScatter3DBasic(t *testing.T) {
-	pts := []Point3D[float64]{
+	pts := []plot.Point3D[float64]{
 		{X: 1, Y: 0, Z: 0, Label: "A"},
 		{X: 0, Y: 1, Z: 0, Label: "B"},
 		{X: 0, Y: 0, Z: 1, Label: "C"},
 	}
-	html, err := Scatter3D(pts, "", WithTitle("unit points"), WithXLabel("lat"), WithYLabel("lon"), WithZLabel("alt"))
+	html, err := plot.Scatter3D(pts, "", plot.WithTitle("unit points"), plot.WithXLabel("lat"), plot.WithYLabel("lon"), plot.WithZLabel("alt"))
 	if err != nil {
 		t.Fatalf("Scatter3D returned error: %v", err)
 	}
@@ -121,9 +123,9 @@ func TestScatter3DBasic(t *testing.T) {
 func TestScatter3DWritesFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "out3d.html")
-	pts := []Point3D[int]{{X: 1, Y: 2, Z: 3}}
+	pts := []plot.Point3D[int]{{X: 1, Y: 2, Z: 3}}
 
-	if _, err := Scatter3D(pts, path); err != nil {
+	if _, err := plot.Scatter3D(pts, path); err != nil {
 		t.Fatalf("Scatter3D returned error: %v", err)
 	}
 	if _, err := os.Stat(path); err != nil {
@@ -132,7 +134,7 @@ func TestScatter3DWritesFile(t *testing.T) {
 }
 
 func TestScatter3DEmptyPoints(t *testing.T) {
-	html, err := Scatter3D([]Point3D[int]{}, "")
+	html, err := plot.Scatter3D([]plot.Point3D[int]{}, "")
 	if err != nil {
 		t.Fatalf("Scatter3D returned error: %v", err)
 	}
@@ -142,8 +144,8 @@ func TestScatter3DEmptyPoints(t *testing.T) {
 }
 
 func TestScatter3DCustomOptions(t *testing.T) {
-	pts := []Point3D[int]{{X: 1, Y: 2, Z: 3}}
-	html, err := Scatter3D(pts, "", WithSize(500, 400), WithPointSize(15), WithColor("#00ff00"))
+	pts := []plot.Point3D[int]{{X: 1, Y: 2, Z: 3}}
+	html, err := plot.Scatter3D(pts, "", plot.WithSize(500, 400), plot.WithPointSize(15), plot.WithColor("#00ff00"))
 	if err != nil {
 		t.Fatalf("Scatter3D returned error: %v", err)
 	}
@@ -158,7 +160,7 @@ func TestScatter3DCustomOptions(t *testing.T) {
 // labels must survive rendering unchanged, and invalid UTF-8 must not make
 // rendering fail (it is replaced with U+FFFD).
 func TestScatterUnicodeLabels(t *testing.T) {
-	html, err := Scatter2D([]Point2D[int]{{X: 1, Y: 1, Label: "φ(n)"}, {X: 2, Y: 2, Label: "bad\xffx"}}, "", WithTitle("Σ φ"))
+	html, err := plot.Scatter2D([]plot.Point2D[int]{{X: 1, Y: 1, Label: "φ(n)"}, {X: 2, Y: 2, Label: "bad\xffx"}}, "", plot.WithTitle("Σ φ"))
 	if err != nil {
 		t.Fatalf("Scatter2D returned error: %v", err)
 	}
@@ -167,7 +169,7 @@ func TestScatterUnicodeLabels(t *testing.T) {
 			t.Errorf("expected %q in output", want)
 		}
 	}
-	html, err = Scatter3D([]Point3D[int]{{X: 1, Y: 1, Z: 1, Label: "φ(n)"}, {X: 2, Y: 2, Z: 2, Label: "bad\xffx"}}, "")
+	html, err = plot.Scatter3D([]plot.Point3D[int]{{X: 1, Y: 1, Z: 1, Label: "φ(n)"}, {X: 2, Y: 2, Z: 2, Label: "bad\xffx"}}, "")
 	if err != nil {
 		t.Fatalf("Scatter3D returned error: %v", err)
 	}
