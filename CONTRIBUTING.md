@@ -2,9 +2,24 @@
 
 Bug reports and pull requests are welcome. This file says what a change needs before it can be merged.
 
+## Modules
+
+The repository holds two Go modules:
+
+- `github.com/t1sk3/eulerlib/v4` at the root: the number-theory library.
+- `github.com/t1sk3/eulerlib/workbench` in `workbench/`: `plot`, `progress` and `stopwatch`, the tools for working on a problem.
+
+The workbench must not require eulerlib, so that eulerlib can depend on it without a cycle.
+
+To work on both at once, create a workspace. It is ignored by git, because CI must test each module against the versions its own `go.mod` requires:
+
+```sh
+go work init . ./workbench
+```
+
 ## Check suite
 
-CI runs these on every pull request, with the Go version from `go.mod` and with the latest stable Go. Run them before you push:
+CI runs these on every pull request, with the Go version from `go.mod` and with the latest stable Go, once at the root and once in `workbench/`. Run them in both directories before you push:
 
 ```sh
 test -z "$(gofmt -l .)"
@@ -19,7 +34,7 @@ go test -cover ./...
 CI also runs two more jobs:
 
 - **fuzz**: each fuzz target for 15 seconds, for example `go test -run '^$' -fuzz '^FuzzFactor$' -fuzztime 15s ./internal/mathx`. If you add a fuzz target, add it to the list in `.github/workflows/go.yml`.
-- **api compatibility**: [gorelease](https://pkg.go.dev/golang.org/x/exp/cmd/gorelease) against the latest release. It fails on any incompatible change to the exported API. Run it locally with `go run golang.org/x/exp/cmd/gorelease@latest` on a clean working tree.
+- **api compatibility**: [gorelease](https://pkg.go.dev/golang.org/x/exp/cmd/gorelease) against the latest release of each module. It fails on any incompatible change to the exported API. Run it locally with `go run golang.org/x/exp/cmd/gorelease@latest` on a clean working tree, at the root and in `workbench/`.
 
 ## Tests
 
@@ -55,7 +70,7 @@ Keep each pull request to one concern. If you notice an unrelated problem, open 
 
 ## Releasing
 
-Releases are made from `main` by a maintainer. The Go module proxy caches every version permanently, so a pushed tag must never be moved, deleted or recreated. To withdraw a version, add a `retract` directive to `go.mod` and release a new version that includes it.
+Releases are made from `main` by a maintainer. The two modules are released separately: eulerlib with tags `vX.Y.Z` and [CHANGELOG.md](CHANGELOG.md), the workbench with tags `workbench/vX.Y.Z` and [workbench/CHANGELOG.md](workbench/CHANGELOG.md). Use the matching tag prefix, changelog and directory in the steps below. When eulerlib needs a new workbench release, release the workbench first, then raise eulerlib's requirement in a pull request. The Go module proxy caches every version permanently, so a pushed tag must never be moved, deleted or recreated. To withdraw a version, add a `retract` directive to `go.mod` and release a new version that includes it.
 
 1. **Changelog.** Make sure every merged change a user could notice has an entry. In a pull request, rename the entries under `## Unreleased` to a section `## vX.Y.Z (YYYY-MM-DD)`, and leave an empty `## Unreleased` above it.
 2. **Version.** Choose it by [semantic versioning](https://semver.org/), based on what was actually merged since the last tag (`git log --oneline vLAST..main`):
@@ -79,3 +94,13 @@ Releases are made from `main` by a maintainer. The Go module proxy caches every 
    ```
 
 6. **Check the proxy.** `GOPROXY=https://proxy.golang.org go list -m -retracted github.com/t1sk3/eulerlib/v4@vX.Y.Z` must show the new version.
+
+For the workbench, the same steps use the prefixed tag:
+
+```sh
+(cd workbench && go run golang.org/x/exp/cmd/gorelease@latest -version=vX.Y.Z)   # gorelease adds the prefix itself
+git tag -a workbench/vX.Y.Z -m "eulerlib workbench vX.Y.Z" <sha>
+git push origin workbench/vX.Y.Z
+gh release create workbench/vX.Y.Z --verify-tag --title "workbench vX.Y.Z" --notes-file notes.md
+GOPROXY=https://proxy.golang.org go list -m github.com/t1sk3/eulerlib/workbench@vX.Y.Z
+```
