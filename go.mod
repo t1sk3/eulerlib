@@ -2,6 +2,10 @@ module github.com/t1sk3/eulerlib/v4
 
 go 1.27.0
 
+// v4.0.1 was tagged on the same files as v4.1.0, so it is a feature
+// release with a patch number. Use v4.1.0 or later.
+retract v4.0.1
+
 require (
 	github.com/go-echarts/go-echarts/v2 v2.7.3
 	github.com/schollz/progressbar/v3 v3.19.1

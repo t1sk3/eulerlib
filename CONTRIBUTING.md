@@ -52,3 +52,30 @@ Keep each pull request to one concern. If you notice an unrelated problem, open 
 - Every Go snippet in `readme.md` is repeated in `example_readme_test.go`, so `go test` checks that it compiles and prints what the readme claims. Change both together.
 - Add a runnable `Example` for an exported function whose use is not obvious from its signature.
 - Write plainly: no marketing language, badges or emoji.
+
+## Releasing
+
+Releases are made from `main` by a maintainer. The Go module proxy caches every version permanently, so a pushed tag must never be moved, deleted or recreated. To withdraw a version, add a `retract` directive to `go.mod` and release a new version that includes it.
+
+1. **Changelog.** Make sure every merged change a user could notice has an entry. In a pull request, rename the entries under `## Unreleased` to a section `## vX.Y.Z (YYYY-MM-DD)`, and leave an empty `## Unreleased` above it.
+2. **Version.** Choose it by [semantic versioning](https://semver.org/), based on what was actually merged since the last tag (`git log --oneline vLAST..main`):
+   - patch: bug fixes only, including corrected results, plus performance and documentation changes;
+   - minor: new exported API, with nothing removed or changed;
+   - major: a breaking change, which also needs a new module path (`/v5`).
+
+   `go run golang.org/x/exp/cmd/gorelease@latest -version=vX.Y.Z` must agree, run on a clean checkout of the release commit.
+3. **Green CI on the exact commit.** Tag only a commit on `main` whose own CI run passed: `gh run list --branch main --commit <sha>`. A green pull request does not count, because the squash commit is a different commit.
+4. **Annotated tag.** Create it on that commit and push only the tag:
+
+   ```sh
+   git tag -a vX.Y.Z -m "eulerlib vX.Y.Z" <sha>
+   git push origin vX.Y.Z
+   ```
+
+5. **GitHub release.** Create it from the changelog section:
+
+   ```sh
+   gh release create vX.Y.Z --verify-tag --title vX.Y.Z --notes-file notes.md
+   ```
+
+6. **Check the proxy.** `GOPROXY=https://proxy.golang.org go list -m -retracted github.com/t1sk3/eulerlib/v4@vX.Y.Z` must show the new version.
