@@ -45,6 +45,46 @@ jobs:
       - name: Test
         run: go test -race ./...
 
+  workbench:
+    # The workbench module in workbench/ has its own go.mod, so the root
+    # module's ./... patterns skip it. Same checks, run from its directory.
+    name: workbench ${{ matrix.go }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go: [ go.mod, stable ]
+    defaults:
+      run:
+        working-directory: workbench
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go != 'go.mod' && matrix.go || '' }}
+          go-version-file: ${{ matrix.go == 'go.mod' && 'workbench/go.mod' || '' }}
+          cache-dependency-path: workbench/go.sum
+
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+
+      - name: go mod tidy
+        run: go mod tidy -diff
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go fix
+        run: go fix -diff ./...
+
+      - name: Build
+        run: go build -v ./...
+
+      - name: Test
+        run: go test -race ./...
+
   fuzz:
     # A short run of every fuzz target, in parallel with the build jobs.
     # A failing input is printed in the log; add it to the target's seeds.
@@ -81,3 +121,14 @@ jobs:
 
       - name: gorelease
         run: go run golang.org/x/exp/cmd/gorelease@v0.0.0-20261221221335-b60be12c2001
+
+      - name: gorelease (workbench)
+        working-directory: workbench
+        # Until the first workbench tag exists, check that v1.0.0 would be a
+        # valid first release; afterwards, compare against the latest one.
+        run: |
+          if git tag --list 'workbench/v*' | grep -q .; then
+            go run golang.org/x/exp/cmd/gorelease@v0.0.0-20261221221335-b60be12c2001
+          else
+            go run golang.org/x/exp/cmd/gorelease@v0.0.0-20261221221335-b60be12c2001 -base=none -version=v1.0.0
+          fi

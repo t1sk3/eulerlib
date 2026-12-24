@@ -40,11 +40,10 @@ The imports are `github.com/t1sk3/eulerlib/v4/{digits,numtheory,primes}`. Every 
 | [`roman`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/roman) | Roman numerals |
 | [`geometry`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/geometry) | Colinearity and quadrants of 2D points, axial hex-grid coordinates |
 | [`memo`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/memo) | Memoization of functions of one to three arguments, including a goroutine-safe one |
-| [`progress`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/progress) | Progress bars over slices, counts, `iter.Seq`s and streams |
-| [`stopwatch`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/stopwatch) | Timing a run |
-| [`plot`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/plot) | HTML scatter plots in 2D and 3D, CSV export |
 
 [docs/reference.md](docs/reference.md) lists every function in one line each.
+
+Tools for working on a problem, such as progress bars, a stopwatch and scatter plots of intermediate results, are in the separate [workbench](workbench/README.md) module, `github.com/t1sk3/eulerlib/workbench`. The `plot`, `progress` and `stopwatch` packages in eulerlib v4 are deprecated wrappers around it.
 
 ## Working with streams
 
@@ -121,12 +120,14 @@ Several questions have more than one answer in eulerlib. The times below are med
 
 eulerlib follows [semantic versioning](https://semver.org/). Within v4, exported functions keep their signatures; a breaking change would be released as v5 with a new import path. A corrected wrong result is a bug fix, and is listed in [CHANGELOG.md](CHANGELOG.md).
 
+**Why it is already at v4.** eulerlib's early releases were tagged before the project followed the rules Go modules use for versions. Some v1 tags were not complete version numbers. Two v2 tags had the wrong module path, and the v2 patch releases were tagged out of order. v3 and v4 came 11 days apart while the API settled. The major version number is therefore higher than the amount of change behind it. Since v4, every release follows the checklist in [CONTRIBUTING.md](CONTRIBUTING.md), and CI rejects incompatible API changes, so v4 is meant to last. [CHANGELOG.md](CHANGELOG.md#before-v300) has the details.
+
 The public API uses types from [github.com/t1sk3/go-utils](https://github.com/t1sk3/go-utils): `stream.Stream`, `optional.Optional`, `pair.Pair`, `vector.Vec2`/`Vec3`, and the type constraints. go-utils is at v0, and under semantic versioning a v0 module may change incompatibly in any release. What that means for you:
 
 - eulerlib requires go-utils v0.6.1. If your module requires a newer go-utils, Go uses that version for eulerlib too. If that release changed something eulerlib uses, eulerlib stops compiling until eulerlib is updated.
 - The methods you call on a returned `Stream` or `Optional` belong to go-utils. When eulerlib moves to a newer go-utils, those methods can change even though eulerlib's own signatures stay the same. This happened in v3.1.0, where go-utils v0.6 turned `stream.Map` and similar functions into methods. The changelog lists every go-utils upgrade.
 
-The module also requires [progressbar](https://github.com/schollz/progressbar) for `progress` and [go-echarts](https://github.com/go-echarts/go-echarts) for `plot`.
+The module also requires the [workbench](workbench/README.md) module for its deprecated `plot`, `progress` and `stopwatch` wrappers, and through it [progressbar](https://github.com/schollz/progressbar) and [go-echarts](https://github.com/go-echarts/go-echarts). v5 would drop these requirements together with the wrappers.
 
 ## Project Euler spoilers
 

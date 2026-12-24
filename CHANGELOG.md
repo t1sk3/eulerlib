@@ -4,7 +4,23 @@ All notable changes to eulerlib are documented here. This project follows [Seman
 
 ## Unreleased
 
-## v4.1.1 (not yet released)
+## v4.2.0 (2026-12-24)
+
+`plot`, `progress` and `stopwatch` move to the separate workbench module and are deprecated here. No exported API was removed or changed.
+
+### Deprecated
+
+- `plot`, `progress` and `stopwatch` moved to the new module [`github.com/t1sk3/eulerlib/workbench`](workbench/README.md), released separately as `workbench/v1.0.0`. In eulerlib v4 they are now wrappers around it, with the same API and behaviour, and are deprecated. Import `github.com/t1sk3/eulerlib/workbench/{plot,progress,stopwatch}` in new code. They will be removed in v5.
+
+### Changed
+
+- eulerlib requires `github.com/t1sk3/eulerlib/workbench v1.0.0`, which now provides the progressbar and go-echarts requirements. The selected versions of every other module are unchanged.
+
+### Documentation
+
+- The readme and the changelog explain why the version number is already at v4: the early tags did not follow Go's module versioning rules.
+
+## v4.1.1 (2026-12-24)
 
 Bug fixes, a faster `IsPrime` for 32-bit values, and documentation. No exported API was added or removed. This release also retracts v4.0.1 (see below), so `go get` and `go list -m -u` stop offering it.
 
@@ -151,6 +167,12 @@ No exported signatures change in this release.
 - `etc.Unique`/`etc.RemoveDuplicates` use `set.Set` for membership tracking; `etc.Sum` delegates to `stream.Fold`.
 - `prime_numbers.FirstNPrimes` is implemented with `stream.Generate(...).Limit(n).ToSlice()`.
 
-## v2.1.1 and earlier
+## Before v3.0.0
 
-Released before this changelog was introduced — see the [git history](https://github.com/t1sk3/eulerlib/commits/main) and [tags](https://github.com/t1sk3/eulerlib/tags).
+These releases predate this changelog; their changes are in the [git history](https://github.com/t1sk3/eulerlib/commits/main) and [tags](https://github.com/t1sk3/eulerlib/tags). They were tagged before the project followed the rules Go modules use for versions, which is why eulerlib reached v4 quickly:
+
+- **v1.** The first tags, `v1`, `v1.1` and `v1.2`, are not complete semantic versions, so the go command ignores them. The first v1 version it can install is v1.2.1.
+- **v2.** From v2 on, Go requires the major version in the module path (`github.com/t1sk3/eulerlib/v2`). v2.0.0 and v2.1.0 were tagged with the path `github.com/t1sk3/eulerlib` instead, and `go get` refuses v2.1.0. The path was corrected in v2.0.1, which was tagged after v2.1.0, so the v2 patch versions do not follow the order the changes were made in. v2.0.9 and v2.1.1 are the same commit.
+- **v3 and v4.** v3.0.0 (2026-10-30) was the first major version with the correct path from the start, and v4.0.0 followed 11 days later with the package renames listed above.
+
+Since v4, releases follow the checklist in [CONTRIBUTING.md](CONTRIBUTING.md#releasing), CI checks API compatibility on every pull request, and the changelog covers every release.
