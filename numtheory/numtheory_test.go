@@ -8,10 +8,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/t1sk3/eulerlib/v4/internal/testutil"
-	"github.com/t1sk3/eulerlib/v4/primes"
+	"github.com/t1sk3/eulerlib/v5/internal/testutil"
+	"github.com/t1sk3/eulerlib/v5/primes"
+	"github.com/t1sk3/go-utils/core/pair"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/pair"
 )
 
 func bruteDivisors(n int) []int {
@@ -239,7 +239,7 @@ func TestModInverse(t *testing.T) {
 		}
 	}
 	// Optional.Map method form (go-utils v0.6).
-	if got := ModInverse(int64(3), 11).Map(func(x int64) int64 { return x * 3 % 11 }).Get(); got != 1 {
+	if got := ModInverse(int64(3), 11).Map(func(x int64) int64 { return x * 3 % 11 }).OrZero(); got != 1 {
 		t.Errorf("ModInverse(3, 11).Map = %d", got)
 	}
 }

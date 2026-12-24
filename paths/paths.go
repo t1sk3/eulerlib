@@ -11,7 +11,7 @@ package paths
 import (
 	"container/heap"
 
-	"github.com/t1sk3/go-utils/types/constraints"
+	"github.com/t1sk3/go-utils/core/constraints"
 )
 
 // TriangleMax returns the largest sum of a path from the top of the

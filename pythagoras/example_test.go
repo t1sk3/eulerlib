@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"fmt"
 
-	"github.com/t1sk3/eulerlib/v4/pythagoras"
+	"github.com/t1sk3/eulerlib/v5/pythagoras"
 )
 
 func Example() {
@@ -20,7 +20,7 @@ func Example() {
 func ExampleTripletsWithPerimeterAtMost() {
 	t := pythagoras.TripletsWithPerimeterAtMost(1000).
 		Filter(func(t pythagoras.Triplet[int]) bool { return t.Perimeter() == 1000 }).
-		FindFirst().Get()
+		FindFirst().OrZero()
 	fmt.Println(t, t.A*t.B*t.C)
 	// Output: {200 375 425} 31875000
 }

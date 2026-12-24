@@ -3,14 +3,14 @@ package primes_test
 import (
 	"fmt"
 
-	"github.com/t1sk3/eulerlib/v4/primes"
+	"github.com/t1sk3/eulerlib/v5/primes"
 	"github.com/t1sk3/go-utils/stream"
 )
 
 func Example() {
 	fmt.Println(primes.IsPrime(int64(1_000_000_007)))
 	fmt.Println(primes.All[int]().Limit(10).ToSlice())
-	fmt.Println(primes.NextPrime(100), primes.PrevPrime(100).Get())
+	fmt.Println(primes.NextPrime(100), primes.PrevPrime(100).OrZero())
 	fmt.Println(primes.Between(90, 110).ToSlice())
 	// Output:
 	// true
@@ -21,7 +21,7 @@ func Example() {
 
 // Project Euler #7: the 10,001st prime.
 func Example_euler7() {
-	fmt.Println(primes.All[int]().Skip(10_000).FindFirst().Get())
+	fmt.Println(primes.All[int]().Skip(10_000).FindFirst().OrZero())
 	// Output: 104743
 }
 

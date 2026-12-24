@@ -5,10 +5,10 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/t1sk3/eulerlib/v4/numtheory"
-	"github.com/t1sk3/eulerlib/v4/primes"
+	"github.com/t1sk3/eulerlib/v5/numtheory"
+	"github.com/t1sk3/eulerlib/v5/primes"
+	"github.com/t1sk3/go-utils/core/pair"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/pair"
 )
 
 func Example() {
@@ -19,7 +19,7 @@ func Example() {
 	}
 	fmt.Println()
 	fmt.Println(numtheory.PowMod(int64(2), 1_000_000, 1_000_000_007))
-	fmt.Println(numtheory.ModInverse(int64(3), 11).Get())
+	fmt.Println(numtheory.ModInverse(int64(3), 11).OrZero())
 	// Output:
 	// [1 2 4 7 14 28] 28
 	// map[2:3 3:2 5:1]

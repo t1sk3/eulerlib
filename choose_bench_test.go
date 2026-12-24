@@ -10,8 +10,8 @@ import (
 	"math/rand/v2"
 	"testing"
 
-	"github.com/t1sk3/eulerlib/v4/numtheory"
-	"github.com/t1sk3/eulerlib/v4/primes"
+	"github.com/t1sk3/eulerlib/v5/numtheory"
+	"github.com/t1sk3/eulerlib/v5/primes"
 )
 
 var (

@@ -4,9 +4,9 @@ import (
 	"math/big"
 	"math/bits"
 
-	"github.com/t1sk3/eulerlib/v4/digits"
-	"github.com/t1sk3/eulerlib/v4/internal/mathx"
-	"github.com/t1sk3/go-utils/types/constraints"
+	"github.com/t1sk3/eulerlib/v5/digits"
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
+	"github.com/t1sk3/go-utils/core/constraints"
 )
 
 // Pi returns π(n), the number of primes <= n, without enumerating them. It

@@ -3,8 +3,8 @@ package sequences_test
 import (
 	"fmt"
 
-	"github.com/t1sk3/eulerlib/v4/combinatorics"
-	"github.com/t1sk3/eulerlib/v4/sequences"
+	"github.com/t1sk3/eulerlib/v5/combinatorics"
+	"github.com/t1sk3/eulerlib/v5/sequences"
 )
 
 func Example() {

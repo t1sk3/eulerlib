@@ -3,7 +3,7 @@ package roman_test
 import (
 	"fmt"
 
-	"github.com/t1sk3/eulerlib/v4/roman"
+	"github.com/t1sk3/eulerlib/v5/roman"
 )
 
 func ExampleFormat() {

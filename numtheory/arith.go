@@ -4,9 +4,9 @@ import (
 	"math"
 	"math/big"
 
-	"github.com/t1sk3/eulerlib/v4/internal/mathx"
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
+	"github.com/t1sk3/go-utils/core/constraints"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/constraints"
 )
 
 // Pow returns b^n by binary exponentiation. It overflows E silently if the

@@ -3,7 +3,7 @@ package fibonacci_test
 import (
 	"fmt"
 
-	"github.com/t1sk3/eulerlib/v4/fibonacci"
+	"github.com/t1sk3/eulerlib/v5/fibonacci"
 	"github.com/t1sk3/go-utils/stream"
 )
 

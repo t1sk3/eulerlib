@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/t1sk3/eulerlib/v4/internal/testutil"
+	"github.com/t1sk3/eulerlib/v5/internal/testutil"
 	"github.com/t1sk3/go-utils/stream"
 )
 
@@ -97,14 +97,14 @@ func TestNextPrevPrime(t *testing.T) {
 			if prev.IsPresent() {
 				t.Fatalf("PrevPrime(%d) = %v, want empty", n, prev)
 			}
-		} else if prev.Get() != ref[j-1] {
+		} else if prev.OrZero() != ref[j-1] {
 			t.Fatalf("PrevPrime(%d) = %v, want %d", n, prev, ref[j-1])
 		}
 	}
 	if got := NextPrime(uint64(18_446_744_073_709_551_556)); got != 18_446_744_073_709_551_557 {
 		t.Errorf("NextPrime near 2^64 = %d", got)
 	}
-	if got := PrevPrime(uint64(math.MaxUint64)).Get(); got != 18_446_744_073_709_551_557 {
+	if got := PrevPrime(uint64(math.MaxUint64)).OrZero(); got != 18_446_744_073_709_551_557 {
 		t.Errorf("PrevPrime(MaxUint64) = %d", got)
 	}
 	mustPanic(t, "NextPrime(uint8(251))", func() { NextPrime(uint8(251)) })

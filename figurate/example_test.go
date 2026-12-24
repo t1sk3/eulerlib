@@ -3,7 +3,7 @@ package figurate_test
 import (
 	"fmt"
 
-	"github.com/t1sk3/eulerlib/v4/figurate"
+	"github.com/t1sk3/eulerlib/v5/figurate"
 )
 
 func Example() {
@@ -19,6 +19,6 @@ func Example() {
 // Project Euler #45: the next triangular number after 40755 that is also
 // pentagonal and hexagonal (every hexagonal number is triangular).
 func Example_euler45() {
-	fmt.Println(figurate.Hexagonals[int64]().Filter(figurate.IsPentagonal[int64]).Skip(2).FindFirst().Get())
+	fmt.Println(figurate.Hexagonals[int64]().Filter(figurate.IsPentagonal[int64]).Skip(2).FindFirst().OrZero())
 	// Output: 1533776805
 }

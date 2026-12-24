@@ -65,7 +65,7 @@ func TestPolygonalIndex(t *testing.T) {
 			}
 		}
 	}
-	if !IsPolygonal(uint8(3), 253) || IsPolygonal(uint8(3), 254) || PolygonalIndex(int8(4), 121).Get() != 11 {
+	if !IsPolygonal(uint8(3), 253) || IsPolygonal(uint8(3), 254) || PolygonalIndex(int8(4), 121).OrZero() != 11 {
 		t.Error("PolygonalIndex on narrow types")
 	}
 	mustPanic(t, "PolygonalIndex(2, 5)", func() { PolygonalIndex(2, 5) })

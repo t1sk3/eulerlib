@@ -6,9 +6,9 @@ package fibonacci
 import (
 	"math/big"
 
-	"github.com/t1sk3/eulerlib/v4/internal/mathx"
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
+	"github.com/t1sk3/go-utils/core/constraints"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/constraints"
 )
 
 // All returns the Fibonacci numbers 0, 1, 1, 2, 3, 5, ... that fit in E,

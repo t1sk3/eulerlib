@@ -3,8 +3,8 @@ package sequences
 import (
 	"testing"
 
-	"github.com/t1sk3/eulerlib/v4/internal/testutil"
-	"github.com/t1sk3/go-utils/types/pair"
+	"github.com/t1sk3/eulerlib/v5/internal/testutil"
+	"github.com/t1sk3/go-utils/core/pair"
 )
 
 func gcd(a, b int) int {

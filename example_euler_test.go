@@ -9,14 +9,14 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/t1sk3/eulerlib/v4/combinatorics"
-	"github.com/t1sk3/eulerlib/v4/digits"
-	"github.com/t1sk3/eulerlib/v4/figurate"
-	"github.com/t1sk3/eulerlib/v4/numtheory"
-	"github.com/t1sk3/eulerlib/v4/primes"
-	"github.com/t1sk3/eulerlib/v4/sequences"
+	"github.com/t1sk3/eulerlib/v5/combinatorics"
+	"github.com/t1sk3/eulerlib/v5/digits"
+	"github.com/t1sk3/eulerlib/v5/figurate"
+	"github.com/t1sk3/eulerlib/v5/numtheory"
+	"github.com/t1sk3/eulerlib/v5/primes"
+	"github.com/t1sk3/eulerlib/v5/sequences"
+	"github.com/t1sk3/go-utils/core/pair"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/pair"
 )
 
 // Solutions, shared by the examples and the brute-force test.
@@ -30,7 +30,7 @@ func euler5() int {
 }
 
 func euler7() int {
-	return primes.All[int]().Skip(10_000).FindFirst().Get()
+	return primes.All[int]().Skip(10_000).FindFirst().OrZero()
 }
 
 func euler10() int {
@@ -54,7 +54,7 @@ func euler24() int {
 func euler45() int64 {
 	// Every hexagonal number is triangular; H(1) = 1 and H(143) = 40755 are
 	// the first two that are also pentagonal.
-	return figurate.Hexagonals[int64]().Filter(figurate.IsPentagonal[int64]).Skip(2).FindFirst().Get()
+	return figurate.Hexagonals[int64]().Filter(figurate.IsPentagonal[int64]).Skip(2).FindFirst().OrZero()
 }
 
 func Example_euler1() {

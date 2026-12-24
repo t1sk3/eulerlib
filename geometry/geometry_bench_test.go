@@ -3,7 +3,7 @@ package geometry
 import (
 	"testing"
 
-	"github.com/t1sk3/go-utils/types/vector"
+	"github.com/t1sk3/go-utils/geometry/vector"
 )
 
 var sinkBool bool

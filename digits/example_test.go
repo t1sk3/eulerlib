@@ -3,7 +3,7 @@ package digits_test
 import (
 	"fmt"
 
-	"github.com/t1sk3/eulerlib/v4/digits"
+	"github.com/t1sk3/eulerlib/v5/digits"
 	"github.com/t1sk3/go-utils/stream"
 )
 

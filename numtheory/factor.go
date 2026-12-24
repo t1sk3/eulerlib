@@ -5,10 +5,10 @@ import (
 	"maps"
 	"math/big"
 
-	"github.com/t1sk3/eulerlib/v4/internal/mathx"
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 
-	"github.com/t1sk3/go-utils/types/constraints"
-	"github.com/t1sk3/go-utils/types/pair"
+	"github.com/t1sk3/go-utils/core/constraints"
+	"github.com/t1sk3/go-utils/core/pair"
 )
 
 // Factors returns the prime factorization of n as (prime, exponent) pairs

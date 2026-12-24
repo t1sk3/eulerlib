@@ -1,7 +1,7 @@
 package sequences
 
 import (
-	"github.com/t1sk3/go-utils/types/constraints"
+	"github.com/t1sk3/go-utils/core/constraints"
 )
 
 // IsHappy reports whether n is a happy number: replacing it by the sum of

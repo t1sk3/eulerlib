@@ -11,11 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/t1sk3/eulerlib/v4/combinatorics"
-	"github.com/t1sk3/eulerlib/v4/digits"
-	"github.com/t1sk3/eulerlib/v4/fibonacci"
-	"github.com/t1sk3/eulerlib/v4/numtheory"
-	"github.com/t1sk3/eulerlib/v4/primes"
+	"github.com/t1sk3/eulerlib/v5/combinatorics"
+	"github.com/t1sk3/eulerlib/v5/digits"
+	"github.com/t1sk3/eulerlib/v5/fibonacci"
+	"github.com/t1sk3/eulerlib/v5/numtheory"
+	"github.com/t1sk3/eulerlib/v5/primes"
 	"github.com/t1sk3/go-utils/stream"
 )
 
@@ -35,7 +35,7 @@ func Example_readmeQuickStart() {
 // readme.md, "Working with streams".
 func Example_readmeStreams() {
 	fmt.Println(primes.All[int]().TakeWhile(stream.LessThan(30)).ToSlice())
-	fmt.Println(fibonacci.All[uint8]().FindLast().Get()) // the largest that fits
+	fmt.Println(fibonacci.All[uint8]().FindLast().OrZero()) // the largest that fits
 
 	for p, e := range numtheory.Factors(360) {
 		fmt.Println(p, e) // prime, exponent

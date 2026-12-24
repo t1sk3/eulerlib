@@ -1,8 +1,8 @@
 package sequences
 
 import (
-	"github.com/t1sk3/eulerlib/v4/internal/mathx"
-	"github.com/t1sk3/go-utils/types/constraints"
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
+	"github.com/t1sk3/go-utils/core/constraints"
 )
 
 // LinearRecurrenceMod returns a(n) mod m for the sequence defined by its

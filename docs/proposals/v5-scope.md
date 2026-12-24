@@ -1,5 +1,7 @@
 # Proposal: what, if anything, should go into v5
 
+> **Status:** v5 was prepared after go-utils v0.9.0 moved the go-utils types eulerlib exposes to new import paths. It removes the deprecated wrappers (option 1C completed) but keeps returning go-utils types (2B not done).
+
 Status: decided for the optional packages (see Decision); the go-utils part is still a proposal. Written against main at 43ee09c (after v4.1.1 was prepared). Nothing in this document changes v4.
 
 ## Decision (2026-12-24)

@@ -70,7 +70,7 @@ plot.Scatter2D(pts, "squares.html", plot.WithTitle("y = x^2"))
 
 ## Relation to eulerlib
 
-These packages used to be part of `github.com/t1sk3/eulerlib/v4`, and the API here is the same. The packages in eulerlib v4 keep working: from eulerlib v4.2.0 they are deprecated wrappers around this module, so existing code needs no change. New code should import this module. eulerlib v5, if there is one, will drop them.
+These packages used to be part of `github.com/t1sk3/eulerlib/v4`. In eulerlib v4.2.0 and later v4 releases they are deprecated wrappers around workbench v1. eulerlib v5 drops them: import this module instead.
 
 ## Stability
 
