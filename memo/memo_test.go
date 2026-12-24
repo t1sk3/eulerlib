@@ -99,3 +99,42 @@ func TestMemoizeConcurrentRecursive(t *testing.T) {
 		t.Error("cached call recomputed")
 	}
 }
+
+// Two goroutines that compute the same missing key at once may get different
+// results from fn; every caller must get the one stored first.
+func TestMemoizeConcurrentFirstStoredWins(t *testing.T) {
+	var n atomic.Int64
+	start := make(chan struct{})
+	f := MemoizeConcurrent(func(int) int64 {
+		<-start // hold every caller inside fn, so all of them compute
+		return n.Add(1)
+	})
+	const callers = 8
+	results := make([]int64, callers)
+	var wg sync.WaitGroup
+	for g := range callers {
+		wg.Go(func() { results[g] = f(0) })
+	}
+	close(start)
+	wg.Wait()
+	for _, r := range results {
+		if r != results[0] {
+			t.Fatalf("callers got different results: %v", results)
+		}
+	}
+	if got := f(0); got != results[0] {
+		t.Errorf("later call = %d, want the stored %d", got, results[0])
+	}
+}
+
+// A nil interface result is cached and returned as nil, not a panic.
+func TestMemoizeConcurrentNilInterface(t *testing.T) {
+	calls := 0
+	f := MemoizeConcurrent(func(int) error { calls++; return nil })
+	if err := f(1); err != nil {
+		t.Fatalf("first call = %v", err)
+	}
+	if err := f(1); err != nil || calls != 1 {
+		t.Errorf("cached call = %v after %d calls, want nil after 1", err, calls)
+	}
+}

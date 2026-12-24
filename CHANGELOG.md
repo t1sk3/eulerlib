@@ -4,6 +4,10 @@ All notable changes to eulerlib are documented here. This project follows [Seman
 
 ## Unreleased
 
+### Changed
+
+- `memo.MemoizeConcurrent` keeps its cache in a `sync.Map` instead of go-utils' `concurrent.Map`. Its behaviour is unchanged: `fn` runs without a lock held, and when several goroutines compute the same key, the first result stored wins. eulerlib no longer imports go-utils' `concurrent` package.
+
 ## v4.2.0 (2026-12-24)
 
 `plot`, `progress` and `stopwatch` move to the separate workbench module and are deprecated here. No exported API was removed or changed.

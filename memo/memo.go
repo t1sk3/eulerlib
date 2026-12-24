@@ -4,7 +4,8 @@
 package memo
 
 import (
-	"github.com/t1sk3/go-utils/concurrent"
+	"sync"
+
 	"github.com/t1sk3/go-utils/types/pair"
 )
 
@@ -64,16 +65,19 @@ func Memoize2[K1, K2 comparable, V any](fn func(K1, K2) V) func(K1, K2) V {
 // missing key at the same time may both compute it; the first result
 // stored wins, and both callers get it.
 func MemoizeConcurrent[K comparable, V any](fn func(K) V) func(K) V {
-	// Not concurrent.Map.ComputeIfAbsent: that runs fn under the map's
-	// write lock, so a recursive fn would deadlock.
-	cache := new(concurrent.Map[K, V])
+	// A sync.Map, which never holds a lock while fn runs, so a recursive fn
+	// cannot deadlock. LoadOrStore keeps the first result stored. The
+	// comma-ok assertions turn a stored nil interface back into the zero V
+	// instead of panicking.
+	var cache sync.Map
 	return func(k K) V {
-		if v, ok := cache.Get(k).Value(); ok {
-			return v
+		if v, ok := cache.Load(k); ok {
+			r, _ := v.(V)
+			return r
 		}
-		v := fn(k)
-		actual, _ := cache.PutIfAbsent(k, v)
-		return actual
+		actual, _ := cache.LoadOrStore(k, fn(k))
+		r, _ := actual.(V)
+		return r
 	}
 }
 
