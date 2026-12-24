@@ -37,16 +37,16 @@ func NextPrime[E constraints.Integer](n E) E {
 	if n < 2 {
 		return 2
 	}
-	max := uint64(mathx.MaxOf[E]())
+	maxE := uint64(mathx.MaxOf[E]())
 	c := uint64(n) + 1
 	if c > 2 && c%2 == 0 {
 		c++
 	}
-	for ; c <= max && c >= uint64(n); c += 2 {
+	for ; c <= maxE && c >= uint64(n); c += 2 {
 		if isPrime64(c) {
 			return E(c)
 		}
-		if c > max-2 {
+		if c > maxE-2 {
 			break
 		}
 	}

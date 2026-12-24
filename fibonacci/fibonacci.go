@@ -20,13 +20,13 @@ import (
 // The stream can be consumed any number of times.
 func All[E constraints.Integer]() stream.Stream[E] {
 	return stream.FromSeq(func(yield func(E) bool) {
-		max := mathx.MaxOf[E]()
+		maxE := mathx.MaxOf[E]()
 		a, b := E(0), E(1)
 		for {
 			if !yield(a) {
 				return
 			}
-			if a > max-b { // a+b would overflow: b is the last one that fits
+			if a > maxE-b { // a+b would overflow: b is the last one that fits
 				yield(b)
 				return
 			}

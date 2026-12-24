@@ -23,8 +23,8 @@ import (
 // eulerlib v3's etc.DecimalToBase.
 const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
-func checkBase(base int, max int) {
-	if base < 2 || base > max {
+func checkBase(base int, limit int) {
+	if base < 2 || base > limit {
 		panic("digits: base out of range")
 	}
 }

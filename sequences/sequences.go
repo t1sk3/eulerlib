@@ -22,7 +22,7 @@ func Collatz[E constraints.Signed](n E) stream.Stream[E] {
 		if n <= 0 {
 			return
 		}
-		max := mathx.MaxOf[E]()
+		maxE := mathx.MaxOf[E]()
 		for m := n; ; {
 			if !yield(m) || m == 1 {
 				return
@@ -30,7 +30,7 @@ func Collatz[E constraints.Signed](n E) stream.Stream[E] {
 			if m%2 == 0 {
 				m /= 2
 			} else {
-				if m > (max-1)/3 {
+				if m > (maxE-1)/3 {
 					panic("sequences: Collatz value overflows the element type")
 				}
 				m = 3*m + 1
