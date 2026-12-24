@@ -3,9 +3,9 @@ package plot
 import (
 	"iter"
 
-	"github.com/t1sk3/go-utils/types/constraints"
-	"github.com/t1sk3/go-utils/types/pair"
-	"github.com/t1sk3/go-utils/types/vector"
+	"github.com/t1sk3/go-utils/core/constraints"
+	"github.com/t1sk3/go-utils/core/pair"
+	"github.com/t1sk3/go-utils/geometry/vector"
 )
 
 // PointFromVec2 returns v as a labeled 2D point.

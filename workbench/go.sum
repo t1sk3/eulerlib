@@ -16,8 +16,14 @@ github.com/schollz/progressbar/v3 v3.19.1 h1:iv8BgwOvdML/S3p84uBpy/IMigv4U9594vP
 github.com/schollz/progressbar/v3 v3.19.1/go.mod h1:LFL7jqimKxfhero4K1eCkUr/6R39AgQeiPCJtlTWIW8=
 github.com/stretchr/testify v1.9.0 h1:HtqpIVDClZ4nwg75+f6Lvsy/wHu+3BoSGCbBAcpTsTg=
 github.com/stretchr/testify v1.9.0/go.mod h1:r2ic/lqez/lEtzL7wO/rwa5dbSLXVDPFyf8C91i36aY=
-github.com/t1sk3/go-utils v0.6.1 h1:zHEW/yDyH12sXM/ifZQhGcuWoGOOXKOkzQVIYiOpCW8=
-github.com/t1sk3/go-utils v0.6.1/go.mod h1:v7ytTZJQ1i3ls5uDS5fgMo/IFWD2NbH9YXXbm5y7lxM=
+github.com/t1sk3/go-utils v0.9.0 h1:sFX2nrA6IvaJAMFK4KA/R9CCzRZzdh3dXczlphYYE2k=
+github.com/t1sk3/go-utils v0.9.0/go.mod h1:AqreaDUGYp/diuSKrExdiAEPjxqb42OJDMzI8GzHoG0=
+github.com/t1sk3/go-utils/collections v0.1.0 h1:SLgPolnGsCiHpL6b/8Y891jWFCsAE26sab/kFc2RtPw=
+github.com/t1sk3/go-utils/collections v0.1.0/go.mod h1:7OPfPNtQGbBLLFH3XFjVJ1AyQAoEtQGzLpGjuTb2ql0=
+github.com/t1sk3/go-utils/core v0.1.0 h1:OdsFZdIiws2/93bisE2DMbYii79Gl2VS4BxDV0gXT+c=
+github.com/t1sk3/go-utils/core v0.1.0/go.mod h1:AHUwpP3hkq6nGOPgnNs1CbVC+bPk4w/IY6+Mi46RPWI=
+github.com/t1sk3/go-utils/geometry v0.1.0 h1:/bkRlvjDDq/wH9WldRkHN96iYfOkhtR3DTcQDSVgJGA=
+github.com/t1sk3/go-utils/geometry v0.1.0/go.mod h1:u2zFoBApDf+sTfgLgXcFjhALSMyUpk5LBZsKAW0VHok=
 golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=
 golang.org/x/sys v0.50.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
 golang.org/x/term v0.48.0 h1:G6UU1eiSB8nl3DzeUGt7Mg+2SctI8tPS6Z5/mBt6cOk=

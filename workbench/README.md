@@ -3,16 +3,16 @@
 Tools for working on a problem rather than solving it: progress bars over loops, a stopwatch, and scatter plots of intermediate results. It is a separate module in the [eulerlib](https://github.com/t1sk3/eulerlib) repository, so the number-theory library does not need its dependencies.
 
 ```
-go get github.com/t1sk3/eulerlib/workbench
+go get github.com/t1sk3/eulerlib/workbench/v2
 ```
 
 It requires Go 1.27 or later.
 
 | Package | Covers |
 |---|---|
-| [`progress`](https://pkg.go.dev/github.com/t1sk3/eulerlib/workbench/progress) | Progress bars over slices, counts, `iter.Seq`s and streams. Uses [progressbar](https://github.com/schollz/progressbar). |
-| [`stopwatch`](https://pkg.go.dev/github.com/t1sk3/eulerlib/workbench/stopwatch) | Timing a run. No dependencies. |
-| [`plot`](https://pkg.go.dev/github.com/t1sk3/eulerlib/workbench/plot) | HTML scatter plots in 2D and 3D, and CSV export. Uses [go-echarts](https://github.com/go-echarts/go-echarts). |
+| [`progress`](https://pkg.go.dev/github.com/t1sk3/eulerlib/workbench/v2/progress) | Progress bars over slices, counts, `iter.Seq`s and streams. Uses [progressbar](https://github.com/schollz/progressbar). |
+| [`stopwatch`](https://pkg.go.dev/github.com/t1sk3/eulerlib/workbench/v2/stopwatch) | Timing a run. No dependencies. |
+| [`plot`](https://pkg.go.dev/github.com/t1sk3/eulerlib/workbench/v2/plot) | HTML scatter plots in 2D and 3D, and CSV export. Uses [go-echarts](https://github.com/go-echarts/go-echarts). |
 
 ```go
 defer stopwatch.Start("sum of squares")() // prints the elapsed time on return

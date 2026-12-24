@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/t1sk3/eulerlib/workbench/plot"
+	"github.com/t1sk3/eulerlib/workbench/v2/plot"
+	"github.com/t1sk3/go-utils/geometry/vector"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/vector"
 )
 
 func ExampleScatter2D() {

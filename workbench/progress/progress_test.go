@@ -10,7 +10,7 @@ import (
 
 	"github.com/schollz/progressbar/v3"
 
-	"github.com/t1sk3/eulerlib/workbench/internal/testutil"
+	"github.com/t1sk3/eulerlib/workbench/v2/internal/testutil"
 	"github.com/t1sk3/go-utils/stream"
 )
 

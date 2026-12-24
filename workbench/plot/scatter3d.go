@@ -6,7 +6,7 @@ import (
 	"github.com/go-echarts/go-echarts/v2/charts"
 	eopts "github.com/go-echarts/go-echarts/v2/opts"
 
-	"github.com/t1sk3/go-utils/types/constraints"
+	"github.com/t1sk3/go-utils/core/constraints"
 )
 
 // Scatter3D renders points as an interactive HTML 3D scatter plot — built

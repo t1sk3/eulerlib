@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/t1sk3/go-utils/types/constraints"
+	"github.com/t1sk3/go-utils/core/constraints"
 )
 
 // SaveCSV2D writes points to path as CSV — one row per point, columns

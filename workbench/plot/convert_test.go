@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/t1sk3/go-utils/core/pair"
+	"github.com/t1sk3/go-utils/geometry/vector"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/pair"
-	"github.com/t1sk3/go-utils/types/vector"
 )
 
 func TestConverters(t *testing.T) {
