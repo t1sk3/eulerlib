@@ -19,6 +19,3 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
 )
-
-// TEMPORARY, remove before merging: workbench v1.0.0 is not tagged yet.
-replace github.com/t1sk3/eulerlib/workbench => ./workbench
