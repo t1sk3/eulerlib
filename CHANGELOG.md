@@ -4,6 +4,10 @@ All notable changes to eulerlib are documented here. This project follows [Seman
 
 ## Unreleased
 
+## v4.2.0 (2026-12-24)
+
+`plot`, `progress` and `stopwatch` move to the separate workbench module and are deprecated here. No exported API was removed or changed.
+
 ### Deprecated
 
 - `plot`, `progress` and `stopwatch` moved to the new module [`github.com/t1sk3/eulerlib/workbench`](workbench/README.md), released separately as `workbench/v1.0.0`. In eulerlib v4 they are now wrappers around it, with the same API and behaviour, and are deprecated. Import `github.com/t1sk3/eulerlib/workbench/{plot,progress,stopwatch}` in new code. They will be removed in v5.
@@ -11,6 +15,10 @@ All notable changes to eulerlib are documented here. This project follows [Seman
 ### Changed
 
 - eulerlib requires `github.com/t1sk3/eulerlib/workbench v1.0.0`, which now provides the progressbar and go-echarts requirements. The selected versions of every other module are unchanged.
+
+### Documentation
+
+- The readme and the changelog explain why the version number is already at v4: the early tags did not follow Go's module versioning rules.
 
 ## v4.1.1 (2026-12-24)
 
