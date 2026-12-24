@@ -88,13 +88,7 @@ func LinearRecurrenceMod[E constraints.Integer](coeffs, initial []E, n uint64, m
 		panic("sequences: LinearRecurrenceMod needs as many initial terms as coefficients")
 	}
 	mod := uint64(m)
-	reduce := func(x E) uint64 {
-		r := x % m
-		if r < 0 {
-			r += m
-		}
-		return uint64(r)
-	}
+	reduce := func(x E) uint64 { return mathx.Reduce(x, m) }
 	if n < uint64(k) {
 		return E(reduce(initial[n]))
 	}

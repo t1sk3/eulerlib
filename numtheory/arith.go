@@ -260,7 +260,7 @@ func Product[E constraints.Number]() stream.Collector[E, E] {
 func GcdOf[E constraints.Integer]() stream.Collector[E, E] {
 	return stream.NewCollector(
 		func() E { return 0 },
-		gcd[E],
+		mathx.Gcd[E],
 		abs[E],
 	)
 }

@@ -141,14 +141,14 @@ func rho(n uint64) uint64 {
 					y = f(y)
 					q = MulMod(q, diff(x, y), n)
 				}
-				g = gcd(q, n)
+				g = Gcd(q, n)
 			}
 		}
 		if g == n {
 			// The batch overshot: redo it one step at a time.
 			for g = 1; g == 1; {
 				ys = f(ys)
-				g = gcd(diff(x, ys), n)
+				g = Gcd(diff(x, ys), n)
 			}
 		}
 		if g != n {
@@ -162,13 +162,6 @@ func diff(a, b uint64) uint64 {
 		return a - b
 	}
 	return b - a
-}
-
-func gcd(a, b uint64) uint64 {
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a
 }
 
 // IsPrime128 reports whether n is prime. It is exact for every n below

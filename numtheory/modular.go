@@ -16,16 +16,9 @@ import (
 func Gcd[E constraints.Integer](args ...E) E {
 	var g E
 	for _, v := range args {
-		g = gcd(g, v)
+		g = mathx.Gcd(g, v)
 	}
 	return abs(g)
-}
-
-func gcd[E constraints.Integer](a, b E) E {
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a
 }
 
 func abs[E constraints.Integer](n E) E {
@@ -50,7 +43,7 @@ func lcm[E constraints.Integer](a, b E) E {
 	if a == 0 || b == 0 {
 		return 0
 	}
-	return abs(a / gcd(a, b) * b)
+	return abs(a / mathx.Gcd(a, b) * b)
 }
 
 // IsCoprime reports whether a and b have no common factor other than 1.
@@ -58,7 +51,7 @@ func IsCoprime[E constraints.Integer](a, b E) bool {
 	return Gcd(a, b) == 1
 }
 
-// ExtGcd returns g = gcd(a, b) together with x and y such that
+// ExtGcd returns g = mathx.Gcd(a, b) together with x and y such that
 // a*x + b*y = g (Bézout's identity), using the extended Euclidean
 // algorithm. g is never negative, with the same one exception as Gcd: a
 // gcd of 2^(bits-1), which arises only when a and b are each 0 or E's
@@ -148,7 +141,7 @@ func PowMod[E constraints.Integer](x, y, m E) E {
 	if y < 0 {
 		panic("numtheory: PowMod negative exponent")
 	}
-	return E(mathx.PowMod(reduce(x, m), uint64(y), uint64(m)))
+	return E(mathx.PowMod(mathx.Reduce(x, m), uint64(y), uint64(m)))
 }
 
 // MulMod returns a*b mod m in [0, m) without overflowing E. Negative
@@ -157,14 +150,5 @@ func MulMod[E constraints.Integer](a, b, m E) E {
 	if m <= 0 {
 		panic("numtheory: MulMod modulus must be positive")
 	}
-	return E(mathx.MulMod(reduce(a, m), reduce(b, m), uint64(m)))
-}
-
-// reduce returns x mod m in [0, m) as a uint64, for m > 0.
-func reduce[E constraints.Integer](x, m E) uint64 {
-	r := x % m
-	if r < 0 {
-		r += m
-	}
-	return uint64(r)
+	return E(mathx.MulMod(mathx.Reduce(a, m), mathx.Reduce(b, m), uint64(m)))
 }

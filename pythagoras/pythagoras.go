@@ -78,7 +78,7 @@ func euclid[E constraints.Integer](bound E, fits func(m, n E) bool, yield func(T
 			if !fits(m, n) {
 				break
 			}
-			if (m-n)%2 == 0 || gcd(m, n) != 1 {
+			if (m-n)%2 == 0 || mathx.Gcd(m, n) != 1 {
 				continue
 			}
 			a, b := m*m-n*n, 2*m*n
@@ -90,11 +90,4 @@ func euclid[E constraints.Integer](bound E, fits func(m, n E) bool, yield func(T
 			}
 		}
 	}
-}
-
-func gcd[E constraints.Integer](a, b E) E {
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a
 }

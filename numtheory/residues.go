@@ -17,13 +17,6 @@ func distinct(fs []uint64) []uint64 {
 	return out
 }
 
-func gcd64(a, b uint64) uint64 {
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a
-}
-
 // MultiplicativeOrder returns the multiplicative order of a modulo m: the
 // smallest k >= 1 with a^k ≡ 1 (mod m). It returns an empty Optional if no
 // such k exists, which is when a and m are not coprime, or m <= 0. The
@@ -35,7 +28,7 @@ func MultiplicativeOrder[E constraints.Integer](a, m E) optional.Optional[E] {
 	if m <= 0 {
 		return optional.Empty[E]()
 	}
-	ord, ok := order64(reduce(a, m), uint64(m))
+	ord, ok := order64(mathx.Reduce(a, m), uint64(m))
 	if !ok {
 		return optional.Empty[E]()
 	}
@@ -47,7 +40,7 @@ func order64(a, m uint64) (uint64, bool) {
 	if m == 1 {
 		return 1, true
 	}
-	if gcd64(a, m) != 1 {
+	if mathx.Gcd(a, m) != 1 {
 		return 0, false
 	}
 	// The order divides φ(m): start there and divide out every prime that
@@ -99,7 +92,7 @@ func Jacobi[E constraints.Integer](a, n E) int {
 	if n <= 0 || n%2 == 0 {
 		panic("numtheory: Jacobi needs an odd positive modulus")
 	}
-	x, m, t := reduce(a, n), uint64(n), 1
+	x, m, t := mathx.Reduce(a, n), uint64(n), 1
 	for x != 0 {
 		for x%2 == 0 {
 			x /= 2
@@ -127,7 +120,7 @@ func ModSqrt[E constraints.Integer](a, p E) optional.Optional[E] {
 	if p < 2 || !mathx.IsPrime(uint64(p)) {
 		panic("numtheory: ModSqrt needs a prime modulus")
 	}
-	x, m := reduce(a, p), uint64(p)
+	x, m := mathx.Reduce(a, p), uint64(p)
 	if m == 2 || x == 0 {
 		return optional.Of(E(x))
 	}

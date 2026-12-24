@@ -6,6 +6,14 @@ import (
 	"github.com/t1sk3/eulerlib/v4/internal/testutil"
 )
 
+// gcd is the test's own reference, independent of the package's.
+func gcd[E int | int8 | int16 | int32 | int64 | uint8 | uint16 | uint32 | uint64](a, b E) E {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+
 func gcd3(a, b, c int) int {
 	return gcd(gcd(a, b), c)
 }
