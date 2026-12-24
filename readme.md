@@ -121,6 +121,8 @@ Several questions have more than one answer in eulerlib. The times below are med
 
 eulerlib follows [semantic versioning](https://semver.org/). Within v4, exported functions keep their signatures; a breaking change would be released as v5 with a new import path. A corrected wrong result is a bug fix, and is listed in [CHANGELOG.md](CHANGELOG.md).
 
+**Why it is already at v4.** eulerlib's early releases were tagged before the project followed the rules Go modules use for versions. Some v1 tags were not complete version numbers. Two v2 tags had the wrong module path, and the v2 patch releases were tagged out of order. v3 and v4 came 11 days apart while the API settled. The major version number is therefore higher than the amount of change behind it. Since v4, every release follows the checklist in [CONTRIBUTING.md](CONTRIBUTING.md), and CI rejects incompatible API changes, so v4 is meant to last. [CHANGELOG.md](CHANGELOG.md#before-v300) has the details.
+
 The public API uses types from [github.com/t1sk3/go-utils](https://github.com/t1sk3/go-utils): `stream.Stream`, `optional.Optional`, `pair.Pair`, `vector.Vec2`/`Vec3`, and the type constraints. go-utils is at v0, and under semantic versioning a v0 module may change incompatibly in any release. What that means for you:
 
 - eulerlib requires go-utils v0.6.1. If your module requires a newer go-utils, Go uses that version for eulerlib too. If that release changed something eulerlib uses, eulerlib stops compiling until eulerlib is updated.
