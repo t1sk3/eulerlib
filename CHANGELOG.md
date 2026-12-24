@@ -151,6 +151,12 @@ No exported signatures change in this release.
 - `etc.Unique`/`etc.RemoveDuplicates` use `set.Set` for membership tracking; `etc.Sum` delegates to `stream.Fold`.
 - `prime_numbers.FirstNPrimes` is implemented with `stream.Generate(...).Limit(n).ToSlice()`.
 
-## v2.1.1 and earlier
+## Before v3.0.0
 
-Released before this changelog was introduced — see the [git history](https://github.com/t1sk3/eulerlib/commits/main) and [tags](https://github.com/t1sk3/eulerlib/tags).
+These releases predate this changelog; their changes are in the [git history](https://github.com/t1sk3/eulerlib/commits/main) and [tags](https://github.com/t1sk3/eulerlib/tags). They were tagged before the project followed the rules Go modules use for versions, which is why eulerlib reached v4 quickly:
+
+- **v1.** The first tags, `v1`, `v1.1` and `v1.2`, are not complete semantic versions, so the go command ignores them. The first v1 version it can install is v1.2.1.
+- **v2.** From v2 on, Go requires the major version in the module path (`github.com/t1sk3/eulerlib/v2`). v2.0.0 and v2.1.0 were tagged with the path `github.com/t1sk3/eulerlib` instead, and `go get` refuses v2.1.0. The path was corrected in v2.0.1, which was tagged after v2.1.0, so the v2 patch versions do not follow the order the changes were made in. v2.0.9 and v2.1.1 are the same commit.
+- **v3 and v4.** v3.0.0 (2026-10-30) was the first major version with the correct path from the start, and v4.0.0 followed 11 days later with the package renames listed above.
+
+Since v4, releases follow the checklist in [CONTRIBUTING.md](CONTRIBUTING.md#releasing), CI checks API compatibility on every pull request, and the changelog covers every release.
