@@ -3,8 +3,8 @@ package geometry_test
 import (
 	"fmt"
 
-	"github.com/t1sk3/eulerlib/v4/geometry"
-	"github.com/t1sk3/go-utils/types/vector"
+	"github.com/t1sk3/eulerlib/v5/geometry"
+	"github.com/t1sk3/go-utils/geometry/vector"
 )
 
 func Example() {

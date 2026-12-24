@@ -15,8 +15,8 @@ import (
 	"math/big"
 	"slices"
 
+	"github.com/t1sk3/go-utils/core/constraints"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/constraints"
 )
 
 // Factorial returns n!. It overflows E silently for large n (21! does not

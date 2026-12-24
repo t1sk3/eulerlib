@@ -4,9 +4,17 @@ All notable changes to eulerlib are documented here. This project follows [Seman
 
 ## Unreleased
 
+v5: the module path is `github.com/t1sk3/eulerlib/v5`. Function names and behaviour are unchanged; [docs/upgrading.md](docs/upgrading.md) says how to move.
+
 ### Changed
 
+- **Breaking:** the module path is `github.com/t1sk3/eulerlib/v5`.
+- **Breaking:** requires go-utils v0.9.0, which moved its types to new modules. Exported functions now use `optional.Optional`, `pair.Pair` and the constraints from `github.com/t1sk3/go-utils/core`, and `vector.Vec2` and `Vec3` from `github.com/t1sk3/go-utils/geometry`. `stream.Stream` keeps its import path. `Optional.Get` is gone in go-utils v0.9.0; use `OrZero`.
 - `memo.MemoizeConcurrent` keeps its cache in a `sync.Map` instead of go-utils' `concurrent.Map`. Its behaviour is unchanged: `fn` runs without a lock held, and when several goroutines compute the same key, the first result stored wins. eulerlib no longer imports go-utils' `concurrent` package.
+
+### Removed
+
+- **Breaking:** the `plot`, `progress` and `stopwatch` packages, deprecated in v4.2.0. Import them from `github.com/t1sk3/eulerlib/workbench/v2` instead. eulerlib no longer requires the workbench, progressbar or go-echarts.
 
 ## v4.2.0 (2026-12-24)
 

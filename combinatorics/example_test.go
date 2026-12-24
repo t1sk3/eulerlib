@@ -3,8 +3,8 @@ package combinatorics_test
 import (
 	"fmt"
 
-	"github.com/t1sk3/eulerlib/v4/combinatorics"
-	"github.com/t1sk3/eulerlib/v4/digits"
+	"github.com/t1sk3/eulerlib/v5/combinatorics"
+	"github.com/t1sk3/eulerlib/v5/digits"
 )
 
 func Example() {

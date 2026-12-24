@@ -3,7 +3,7 @@ package paths_test
 import (
 	"fmt"
 
-	"github.com/t1sk3/eulerlib/v4/paths"
+	"github.com/t1sk3/eulerlib/v5/paths"
 )
 
 func ExampleTriangleMax() {

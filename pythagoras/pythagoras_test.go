@@ -3,7 +3,7 @@ package pythagoras
 import (
 	"testing"
 
-	"github.com/t1sk3/eulerlib/v4/internal/testutil"
+	"github.com/t1sk3/eulerlib/v5/internal/testutil"
 )
 
 // gcd is the test's own reference, independent of the package's.

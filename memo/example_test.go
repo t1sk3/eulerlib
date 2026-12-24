@@ -3,7 +3,7 @@ package memo_test
 import (
 	"fmt"
 
-	"github.com/t1sk3/eulerlib/v4/memo"
+	"github.com/t1sk3/eulerlib/v5/memo"
 )
 
 // Project Euler #15: lattice paths through a 20×20 grid.

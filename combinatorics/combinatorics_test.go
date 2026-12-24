@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/t1sk3/eulerlib/v4/internal/testutil"
+	"github.com/t1sk3/eulerlib/v5/internal/testutil"
 	"github.com/t1sk3/go-utils/stream"
 )
 
@@ -173,7 +173,7 @@ func TestNthPermutation(t *testing.T) {
 			if got := NthPermutation(items, k); !slices.Equal(got, want) {
 				t.Fatalf("NthPermutation(%v, %d) = %v, want %v", items, k, got, want)
 			}
-			if got := LexPermutations(items).Skip(k).FindFirst().Get(); !slices.Equal(got, want) {
+			if got := LexPermutations(items).Skip(k).FindFirst().OrZero(); !slices.Equal(got, want) {
 				t.Fatalf("Skip(%d) mismatch", k)
 			}
 		}
@@ -207,7 +207,7 @@ func TestCombinations(t *testing.T) {
 	if got := Combinations(big, 2).Count(); got != 70*69/2 {
 		t.Errorf("Combinations(70, 2).Count() = %d", got)
 	}
-	last := Combinations(big, 2).FindLast().Get()
+	last := Combinations(big, 2).FindLast().OrZero()
 	if !slices.Equal(last, []int{68, 69}) {
 		t.Errorf("last combination = %v", last)
 	}

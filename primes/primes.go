@@ -14,10 +14,10 @@
 package primes
 
 import (
-	"github.com/t1sk3/eulerlib/v4/internal/mathx"
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
+	"github.com/t1sk3/go-utils/core/constraints"
+	"github.com/t1sk3/go-utils/core/optional"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/constraints"
-	"github.com/t1sk3/go-utils/types/optional"
 )
 
 // IsPrime reports whether n is prime. It is exact for every value of every

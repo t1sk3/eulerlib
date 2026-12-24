@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/t1sk3/eulerlib/v4/internal/testutil"
+	"github.com/t1sk3/eulerlib/v5/internal/testutil"
 )
 
 func TestNth(t *testing.T) {
@@ -108,10 +108,10 @@ func TestStreams(t *testing.T) {
 	if got[len(got)-1] != 253 || len(got) != 22 {
 		t.Errorf("Triangulars[uint8] = %v", got)
 	}
-	if got := Squares[int8]().FindLast().Get(); got != 121 {
+	if got := Squares[int8]().FindLast().OrZero(); got != 121 {
 		t.Errorf("last int8 square = %d", got)
 	}
-	if got := Squares[uint16]().FindLast().Get(); got != 255*255 {
+	if got := Squares[uint16]().FindLast().OrZero(); got != 255*255 {
 		t.Errorf("last uint16 square = %d", got)
 	}
 	testutil.Reusable(t, Hexagonals[int](), 50)
@@ -145,7 +145,7 @@ func TestEuler45(t *testing.T) {
 		}
 	}
 	want := brute()
-	got := Hexagonals[int64]().Filter(IsPentagonal[int64]).Skip(2).FindFirst().Get()
+	got := Hexagonals[int64]().Filter(IsPentagonal[int64]).Skip(2).FindFirst().OrZero()
 	if got != want {
 		t.Errorf("Euler #45: %d, brute force %d", got, want)
 	}

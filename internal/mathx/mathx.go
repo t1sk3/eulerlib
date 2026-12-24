@@ -8,7 +8,7 @@ import (
 	"math/bits"
 	"unsafe"
 
-	"github.com/t1sk3/go-utils/types/constraints"
+	"github.com/t1sk3/go-utils/core/constraints"
 )
 
 // Isqrt returns floor(sqrt(n)), exactly, for every uint64.

@@ -1,3 +1,22 @@
+# Upgrading from v4 to v5
+
+v5 follows go-utils v0.9.0, which moved the types in eulerlib's API to new modules, and drops the `plot`, `progress` and `stopwatch` wrappers that v4.2.0 deprecated. Function names and behaviour are unchanged.
+
+1. Change imports from `github.com/t1sk3/eulerlib/v4/...` to `github.com/t1sk3/eulerlib/v5/...`.
+2. Change the go-utils imports that you use with eulerlib:
+
+   | v4 (go-utils v0.6 to v0.8) | v5 (go-utils v0.9.0) |
+   |---|---|
+   | `github.com/t1sk3/go-utils/stream` | unchanged |
+   | `github.com/t1sk3/go-utils/types/optional` | `github.com/t1sk3/go-utils/core/optional` |
+   | `github.com/t1sk3/go-utils/types/pair` | `github.com/t1sk3/go-utils/core/pair` |
+   | `github.com/t1sk3/go-utils/types/constraints` | `github.com/t1sk3/go-utils/core/constraints` |
+   | `github.com/t1sk3/go-utils/types/vector` | `github.com/t1sk3/go-utils/geometry/vector` |
+
+   `Optional.Get` no longer exists; `OrZero` does the same.
+3. Replace `github.com/t1sk3/eulerlib/v4/{plot,progress,stopwatch}` with `github.com/t1sk3/eulerlib/workbench/v2/{plot,progress,stopwatch}`. The API is the same.
+4. Run `go get github.com/t1sk3/eulerlib/v5` and `go mod tidy`.
+
 # Upgrading from v3 to v4
 
 Change imports from `github.com/t1sk3/eulerlib/v3/...` to `github.com/t1sk3/eulerlib/v4/...`, then use the tables below. If your `go.mod` still requires `github.com/t1sk3/go-utils/types`, run `go get github.com/t1sk3/go-utils/types@none`.

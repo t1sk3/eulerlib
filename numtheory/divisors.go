@@ -16,11 +16,11 @@ import (
 	"math/bits"
 	"slices"
 
-	"github.com/t1sk3/eulerlib/v4/internal/mathx"
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 
+	"github.com/t1sk3/go-utils/core/constraints"
+	"github.com/t1sk3/go-utils/core/pair"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/constraints"
-	"github.com/t1sk3/go-utils/types/pair"
 )
 
 // Divisors returns every positive divisor of n in ascending order,

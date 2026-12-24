@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/t1sk3/eulerlib/v4/internal/testutil"
+	"github.com/t1sk3/eulerlib/v5/internal/testutil"
 )
 
 func TestAll(t *testing.T) {
@@ -15,7 +15,7 @@ func TestAll(t *testing.T) {
 	if got := All[int64]().Count(); got != 93 {
 		t.Errorf("All[int64]().Count() = %d, want 93", got)
 	}
-	if got := All[int64]().FindLast().Get(); got != 7540113804746346429 {
+	if got := All[int64]().FindLast().OrZero(); got != 7540113804746346429 {
 		t.Errorf("last int64 Fibonacci = %d", got)
 	}
 	if got := All[uint64]().Count(); got != 94 {
@@ -24,7 +24,7 @@ func TestAll(t *testing.T) {
 	if got := All[uint8]().ToSlice(); got[len(got)-1] != 233 || len(got) != 14 {
 		t.Errorf("All[uint8]() = %v", got)
 	}
-	if got := All[int8]().FindLast().Get(); got != 89 {
+	if got := All[int8]().FindLast().OrZero(); got != 89 {
 		t.Errorf("All[int8]() ends at %d, want 89", got)
 	}
 	// Agrees with AllBig on every term that fits.
@@ -52,7 +52,7 @@ func TestAllBig(t *testing.T) {
 		t.Errorf("F(100) = %s", s[100])
 	}
 	s[5].SetInt64(-1) // modifying a yielded value must not affect the stream
-	if AllBig().Skip(6).FindFirst().Get().Int64() != 8 {
+	if AllBig().Skip(6).FindFirst().OrZero().Int64() != 8 {
 		t.Error("AllBig affected by caller modification")
 	}
 	testutil.Reusable(t, AllBig(), 50)

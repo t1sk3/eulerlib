@@ -3,7 +3,7 @@
 eulerlib is a Go library of number theory and combinatorics: primes and sieves, factorization, divisors, modular arithmetic, digits, figurate numbers, continued fractions, and lazy streams of permutations, combinations and partitions. It is written for people solving [Project Euler](https://projecteuler.net/) problems in Go; most of it is general integer arithmetic that works outside Project Euler too. Functions are generic over Go's integer types.
 
 ```
-go get github.com/t1sk3/eulerlib/v4
+go get github.com/t1sk3/eulerlib/v5
 ```
 
 It requires Go 1.27 or later.
@@ -22,28 +22,28 @@ fmt.Println(primes.All[int]().Filter(digits.IsPalindrome[int]).Limit(8).ToSlice(
 // [2 3 5 7 11 101 131 151]
 ```
 
-The imports are `github.com/t1sk3/eulerlib/v4/{digits,numtheory,primes}`. Every package has runnable examples on [pkg.go.dev](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4).
+The imports are `github.com/t1sk3/eulerlib/v5/{digits,numtheory,primes}`. Every package has runnable examples on [pkg.go.dev](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5).
 
 ## Packages
 
 | Package | Covers |
 |---|---|
-| [`primes`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/primes) | Primality (deterministic Miller–Rabin), bitset sieve, segmented-sieve prime streams, smallest-factor table, prime counting and summing without enumeration |
-| [`numtheory`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/numtheory) | Divisors and divisor sums, factorization (Pollard's rho), gcd/lcm, modular arithmetic, powers and roots, totient/Möbius, multiplicative order, modular square roots, continued fractions, Pell's equation, predicate builders, collectors |
-| [`combinatorics`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/combinatorics) | Factorials, binomials (also mod p), Catalan/Stirling/Bell numbers, partitions, coin-change counts, lazy permutations, combinations, subsets and Cartesian products |
-| [`digits`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/digits) | Digit slices and sums, reversal, rotations, digit permutations, palindromes, pandigital checks, concatenation, base conversion |
-| [`fibonacci`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/fibonacci) | Fibonacci streams and n-th terms, including `big.Int` by fast doubling |
-| [`figurate`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/figurate) | Triangular, square, pentagonal, hexagonal and s-gonal numbers, exact tests, streams |
-| [`sequences`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/sequences) | Collatz sequences, Farey sequences, happy numbers, digit chains, linear recurrences mod m |
-| [`pythagoras`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/pythagoras) | Pythagorean triplets and triplet streams by Euclid's formula |
-| [`paths`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/paths) | Best path sums through triangles and grids |
-| [`roman`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/roman) | Roman numerals |
-| [`geometry`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/geometry) | Colinearity and quadrants of 2D points, axial hex-grid coordinates |
-| [`memo`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/memo) | Memoization of functions of one to three arguments, including a goroutine-safe one |
+| [`primes`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/primes) | Primality (deterministic Miller–Rabin), bitset sieve, segmented-sieve prime streams, smallest-factor table, prime counting and summing without enumeration |
+| [`numtheory`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/numtheory) | Divisors and divisor sums, factorization (Pollard's rho), gcd/lcm, modular arithmetic, powers and roots, totient/Möbius, multiplicative order, modular square roots, continued fractions, Pell's equation, predicate builders, collectors |
+| [`combinatorics`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/combinatorics) | Factorials, binomials (also mod p), Catalan/Stirling/Bell numbers, partitions, coin-change counts, lazy permutations, combinations, subsets and Cartesian products |
+| [`digits`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/digits) | Digit slices and sums, reversal, rotations, digit permutations, palindromes, pandigital checks, concatenation, base conversion |
+| [`fibonacci`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/fibonacci) | Fibonacci streams and n-th terms, including `big.Int` by fast doubling |
+| [`figurate`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/figurate) | Triangular, square, pentagonal, hexagonal and s-gonal numbers, exact tests, streams |
+| [`sequences`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/sequences) | Collatz sequences, Farey sequences, happy numbers, digit chains, linear recurrences mod m |
+| [`pythagoras`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/pythagoras) | Pythagorean triplets and triplet streams by Euclid's formula |
+| [`paths`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/paths) | Best path sums through triangles and grids |
+| [`roman`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/roman) | Roman numerals |
+| [`geometry`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/geometry) | Colinearity and quadrants of 2D points, axial hex-grid coordinates |
+| [`memo`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/memo) | Memoization of functions of one to three arguments, including a goroutine-safe one |
 
 [docs/reference.md](docs/reference.md) lists every function in one line each.
 
-Tools for working on a problem, such as progress bars, a stopwatch and scatter plots of intermediate results, are in the separate [workbench](workbench/README.md) module, `github.com/t1sk3/eulerlib/workbench`. The `plot`, `progress` and `stopwatch` packages in eulerlib v4 are deprecated wrappers around it.
+Tools for working on a problem, such as progress bars, a stopwatch and scatter plots of intermediate results, are in the separate [workbench](workbench/README.md) module, `github.com/t1sk3/eulerlib/workbench/v2`. eulerlib does not depend on it.
 
 ## Working with streams
 
@@ -51,7 +51,7 @@ Open-ended sequences are [go-utils](https://pkg.go.dev/github.com/t1sk3/go-utils
 
 ```go
 fmt.Println(primes.All[int]().TakeWhile(stream.LessThan(30)).ToSlice())
-fmt.Println(fibonacci.All[uint8]().FindLast().Get()) // the largest that fits
+fmt.Println(fibonacci.All[uint8]().FindLast().OrZero()) // the largest that fits
 ```
 
 Results with a key and a value, such as a factorization, are `iter.Seq2`s. You can range over them or collect them into a map:
@@ -118,16 +118,16 @@ Several questions have more than one answer in eulerlib. The times below are med
 
 ## Dependencies and stability
 
-eulerlib follows [semantic versioning](https://semver.org/). Within v4, exported functions keep their signatures; a breaking change would be released as v5 with a new import path. A corrected wrong result is a bug fix, and is listed in [CHANGELOG.md](CHANGELOG.md).
+eulerlib follows [semantic versioning](https://semver.org/). Within v5, exported functions keep their signatures; a breaking change would be released as v6 with a new import path. A corrected wrong result is a bug fix, and is listed in [CHANGELOG.md](CHANGELOG.md).
 
-**Why it is already at v4.** eulerlib's early releases were tagged before the project followed the rules Go modules use for versions. Some v1 tags were not complete version numbers. Two v2 tags had the wrong module path, and the v2 patch releases were tagged out of order. v3 and v4 came 11 days apart while the API settled. The major version number is therefore higher than the amount of change behind it. Since v4, every release follows the checklist in [CONTRIBUTING.md](CONTRIBUTING.md), and CI rejects incompatible API changes, so v4 is meant to last. [CHANGELOG.md](CHANGELOG.md#before-v300) has the details.
+**Why it is already at v5.** eulerlib's early releases were tagged before the project followed the rules Go modules use for versions. Some v1 tags were not complete version numbers. Two v2 tags had the wrong module path, and the v2 patch releases were tagged out of order. v3 and v4 came 11 days apart while the API settled. v5 follows go-utils v0.9.0, which moved the types eulerlib's API uses to new import paths, and drops the deprecated workbench wrappers. The major version number is therefore higher than the amount of change behind it. Every release follows the checklist in [CONTRIBUTING.md](CONTRIBUTING.md), and CI rejects incompatible API changes. [CHANGELOG.md](CHANGELOG.md#before-v300) has the details.
 
-The public API uses types from [github.com/t1sk3/go-utils](https://github.com/t1sk3/go-utils): `stream.Stream`, `optional.Optional`, `pair.Pair`, `vector.Vec2`/`Vec3`, and the type constraints. go-utils is at v0, and under semantic versioning a v0 module may change incompatibly in any release. What that means for you:
+The public API uses types from [go-utils](https://github.com/t1sk3/go-utils): `stream.Stream` from `github.com/t1sk3/go-utils/stream`, `optional.Optional`, `pair.Pair` and the type constraints from `github.com/t1sk3/go-utils/core`, and `vector.Vec2`/`Vec3` from `github.com/t1sk3/go-utils/geometry`. go-utils is at v0, and under semantic versioning a v0 module may change incompatibly in any release. What that means for you:
 
-- eulerlib requires go-utils v0.6.1. If your module requires a newer go-utils, Go uses that version for eulerlib too. If that release changed something eulerlib uses, eulerlib stops compiling until eulerlib is updated.
+- eulerlib requires go-utils v0.9.0, core v0.1.0 and geometry v0.1.0. If your module requires a newer go-utils, Go uses that version for eulerlib too. If that release changed something eulerlib uses, eulerlib stops compiling until eulerlib is updated.
 - The methods you call on a returned `Stream` or `Optional` belong to go-utils. When eulerlib moves to a newer go-utils, those methods can change even though eulerlib's own signatures stay the same. This happened in v3.1.0, where go-utils v0.6 turned `stream.Map` and similar functions into methods. The changelog lists every go-utils upgrade.
 
-The module also requires the [workbench](workbench/README.md) module for its deprecated `plot`, `progress` and `stopwatch` wrappers, and through it [progressbar](https://github.com/schollz/progressbar) and [go-echarts](https://github.com/go-echarts/go-echarts). v5 would drop these requirements together with the wrappers.
+These go-utils modules are eulerlib's only dependencies.
 
 ## Project Euler spoilers
 

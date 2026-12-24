@@ -1,9 +1,9 @@
 package sequences
 
 import (
+	"github.com/t1sk3/go-utils/core/constraints"
+	"github.com/t1sk3/go-utils/core/pair"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/constraints"
-	"github.com/t1sk3/go-utils/types/pair"
 )
 
 // Farey returns the Farey sequence of order n: every fraction a/b in

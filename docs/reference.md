@@ -1,6 +1,6 @@
 # eulerlib reference
 
-Every exported function, by package, in one line each. The doc comments on [pkg.go.dev](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4) are the full reference: they state each function's edge cases, panics and overflow behaviour, and most packages have runnable examples. For what is exact and what wraps, see [Overflow and exactness](../readme.md#overflow-and-exactness) in the readme.
+Every exported function, by package, in one line each. The doc comments on [pkg.go.dev](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5) are the full reference: they state each function's edge cases, panics and overflow behaviour, and most packages have runnable examples. For what is exact and what wraps, see [Overflow and exactness](../readme.md#overflow-and-exactness) in the readme.
 
 ## Primes — `primes`
 
@@ -111,7 +111,7 @@ Every exported function, by package, in one line each. The doc comments on [pkg.
 
 ## Geometry — `geometry`
 
-Built on [go-utils' `vector`](https://pkg.go.dev/github.com/t1sk3/go-utils/types/vector) (`Vec2`, `Vec3`, `VecN`), which provides all vector arithmetic.
+Built on [go-utils' `vector`](https://pkg.go.dev/github.com/t1sk3/go-utils/geometry/vector) (`Vec2`, `Vec3`, `VecN`), which provides all vector arithmetic.
 
 | Function | Description |
 |---|---|
@@ -139,6 +139,6 @@ fib = memo.Memoize(func(n int) int64 {
 })
 ```
 
-## Workbench — `plot`, `progress`, `stopwatch` (deprecated here)
+## Workbench — `plot`, `progress`, `stopwatch`
 
-These packages moved to the separate [workbench module](../workbench/README.md#reference), `github.com/t1sk3/eulerlib/workbench`, which documents them. The packages of the same name in eulerlib v4 still work, with the same API, as deprecated wrappers around it; they will be removed in v5.
+These packages are in the separate [workbench module](../workbench/README.md#reference), `github.com/t1sk3/eulerlib/workbench/v2`, which documents them. eulerlib v4's deprecated wrappers of the same name were removed in v5.

@@ -4,8 +4,8 @@ import (
 	"math/big"
 	"slices"
 
-	"github.com/t1sk3/eulerlib/v4/internal/mathx"
-	"github.com/t1sk3/go-utils/types/constraints"
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
+	"github.com/t1sk3/go-utils/core/constraints"
 )
 
 // Catalan returns the n-th Catalan number C(2n, n) / (n+1): 1, 1, 2, 5,

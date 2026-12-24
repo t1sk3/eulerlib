@@ -6,9 +6,9 @@ package pythagoras
 import (
 	"math/bits"
 
-	"github.com/t1sk3/eulerlib/v4/internal/mathx"
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
+	"github.com/t1sk3/go-utils/core/constraints"
 	"github.com/t1sk3/go-utils/stream"
-	"github.com/t1sk3/go-utils/types/constraints"
 )
 
 // Triplet is a Pythagorean triplet with A < B < C. It is comparable, so it

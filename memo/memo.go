@@ -6,7 +6,7 @@ package memo
 import (
 	"sync"
 
-	"github.com/t1sk3/go-utils/types/pair"
+	"github.com/t1sk3/go-utils/core/pair"
 )
 
 // Memoize wraps fn so repeated calls with the same argument are computed

@@ -6,9 +6,9 @@ import (
 	"math/rand/v2"
 	"testing"
 
-	"github.com/t1sk3/eulerlib/v4/internal/mathx"
-	"github.com/t1sk3/go-utils/types/constraints"
-	"github.com/t1sk3/go-utils/types/vector"
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
+	"github.com/t1sk3/go-utils/core/constraints"
+	"github.com/t1sk3/go-utils/geometry/vector"
 )
 
 // colinearRef is AreColinear computed with math/big.

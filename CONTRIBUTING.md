@@ -6,10 +6,10 @@ Bug reports and pull requests are welcome. This file says what a change needs be
 
 The repository holds two Go modules:
 
-- `github.com/t1sk3/eulerlib/v4` at the root: the number-theory library.
-- `github.com/t1sk3/eulerlib/workbench` in `workbench/`: `plot`, `progress` and `stopwatch`, the tools for working on a problem.
+- `github.com/t1sk3/eulerlib/v5` at the root: the number-theory library.
+- `github.com/t1sk3/eulerlib/workbench/v2` in `workbench/`: `plot`, `progress` and `stopwatch`, the tools for working on a problem.
 
-The workbench must not require eulerlib, so that eulerlib can depend on it without a cycle.
+Neither module requires the other. The workbench must not require eulerlib, so that eulerlib could depend on it again without a cycle.
 
 To work on both at once, create a workspace. It is ignored by git, because CI must test each module against the versions its own `go.mod` requires:
 
@@ -63,7 +63,7 @@ Keep each pull request to one concern. If you notice an unrelated problem, open 
 ## Documentation
 
 - Add an entry under `## Unreleased` in `CHANGELOG.md` for every change a user could notice, including a corrected result.
-- [docs/reference.md](docs/reference.md) lists every exported identifier of eulerlib, and the Reference section of [workbench/README.md](workbench/README.md) every one of the workbench. Add yours to the right one. The deprecated `plot`, `progress` and `stopwatch` wrappers in eulerlib are documented only by the workbench.
+- [docs/reference.md](docs/reference.md) lists every exported identifier of eulerlib, and the Reference section of [workbench/README.md](workbench/README.md) every one of the workbench. Add yours to the right one.
 - Every Go snippet in `readme.md` is repeated in `example_readme_test.go`, so `go test` checks that it compiles and prints what the readme claims. Change both together.
 - Add a runnable `Example` for an exported function whose use is not obvious from its signature.
 - Write plainly: no marketing language, badges or emoji.
@@ -76,7 +76,7 @@ Releases are made from `main` by a maintainer. The two modules are released sepa
 2. **Version.** Choose it by [semantic versioning](https://semver.org/), based on what was actually merged since the last tag (`git log --oneline vLAST..main`):
    - patch: bug fixes only, including corrected results, plus performance and documentation changes;
    - minor: new exported API, with nothing removed or changed;
-   - major: a breaking change, which also needs a new module path (`/v5`).
+   - major: a breaking change, which also needs a new module path (`/v6`, or `workbench/v3`).
 
    `go run golang.org/x/exp/cmd/gorelease@latest -version=vX.Y.Z` must agree, run on a clean checkout of the release commit.
 3. **Green CI on the exact commit.** Tag only a commit on `main` whose own CI run passed: `gh run list --branch main --commit <sha>`. A green pull request does not count, because the squash commit is a different commit.
@@ -93,7 +93,7 @@ Releases are made from `main` by a maintainer. The two modules are released sepa
    gh release create vX.Y.Z --verify-tag --title vX.Y.Z --notes-file notes.md
    ```
 
-6. **Check the proxy.** `GOPROXY=https://proxy.golang.org go list -m -retracted github.com/t1sk3/eulerlib/v4@vX.Y.Z` must show the new version.
+6. **Check the proxy.** `GOPROXY=https://proxy.golang.org go list -m -retracted github.com/t1sk3/eulerlib/v5@vX.Y.Z` must show the new version.
 
 For the workbench, the same steps use the prefixed tag:
 
@@ -102,5 +102,5 @@ For the workbench, the same steps use the prefixed tag:
 git tag -a workbench/vX.Y.Z -m "eulerlib workbench vX.Y.Z" <sha>
 git push origin workbench/vX.Y.Z
 gh release create workbench/vX.Y.Z --verify-tag --title "workbench vX.Y.Z" --notes-file notes.md
-GOPROXY=https://proxy.golang.org go list -m github.com/t1sk3/eulerlib/workbench@vX.Y.Z
+GOPROXY=https://proxy.golang.org go list -m github.com/t1sk3/eulerlib/workbench/v2@vX.Y.Z
 ```

@@ -137,7 +137,7 @@ func TestPell(t *testing.T) {
 			}
 		}
 	}
-	if got := Pell(61).Get(); got.First.String() != "1766319049" || got.Second.String() != "226153980" {
+	if got := Pell(61).OrZero(); got.First.String() != "1766319049" || got.Second.String() != "226153980" {
 		t.Errorf("Pell(61) = %v", got)
 	}
 	// Euler #66: the d <= 1000 with the largest minimal x.

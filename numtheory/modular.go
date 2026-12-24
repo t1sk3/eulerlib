@@ -1,10 +1,10 @@
 package numtheory
 
 import (
-	"github.com/t1sk3/eulerlib/v4/internal/mathx"
-	"github.com/t1sk3/go-utils/types/constraints"
-	"github.com/t1sk3/go-utils/types/optional"
-	"github.com/t1sk3/go-utils/types/pair"
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
+	"github.com/t1sk3/go-utils/core/constraints"
+	"github.com/t1sk3/go-utils/core/optional"
+	"github.com/t1sk3/go-utils/core/pair"
 )
 
 // Gcd returns the greatest common divisor of args, which is never
