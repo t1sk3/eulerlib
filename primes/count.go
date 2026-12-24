@@ -129,12 +129,30 @@ func IsPrimeBig(n *big.Int) bool {
 
 // IsCircular reports whether every rotation of the decimal digits of n is
 // prime, n included (Project Euler #35): 197, 971 and 719 are all prime.
+// It is exact for every value of E. The rotations are computed in 128 bits
+// rather than with digits.Rotations, because for a 20-digit uint64 they can
+// exceed 2^64.
 func IsCircular[E constraints.Integer](n E) bool {
 	if n < 2 {
 		return false
 	}
-	for _, r := range digits.Rotations(uint64(n)) {
-		if !isPrime64(r) {
+	u := uint64(n)
+	if !isPrime64(u) {
+		return false
+	}
+	// Rotation i moves the leading i digits to the end:
+	// (u mod 10^(c-i))·10^i + u / 10^(c-i), for c digits. After the last
+	// rotation, high = 10^c can wrap for c = 20, but it is not used again.
+	low, high := uint64(1), uint64(10)
+	for range digits.Count(u) - 1 {
+		low *= 10
+	}
+	for ; low > 1; low, high = low/10, high*10 {
+		r := mathx.Mul128(u%low, high)
+		var carry uint64
+		r.Lo, carry = bits.Add64(r.Lo, u/low, 0)
+		r.Hi += carry
+		if !mathx.IsPrime128(r) {
 			return false
 		}
 	}

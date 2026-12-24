@@ -4,6 +4,9 @@
 package pythagoras
 
 import (
+	"math/bits"
+
+	"github.com/t1sk3/eulerlib/v4/internal/mathx"
 	"github.com/t1sk3/go-utils/stream"
 	"github.com/t1sk3/go-utils/types/constraints"
 )
@@ -18,10 +21,19 @@ func (t Triplet[E]) Perimeter() E { return t.A + t.B + t.C }
 // Scale returns the triplet (kA, kB, kC).
 func (t Triplet[E]) Scale(k E) Triplet[E] { return Triplet[E]{k * t.A, k * t.B, k * t.C} }
 
-// IsTriplet reports whether a² + b² = c². It overflows E silently for large
-// arguments.
+// IsTriplet reports whether a² + b² = c². It checks only that equation, not
+// the order or sign of the arguments, so (4, 3, 5), (-3, 4, 5) and (0, 1, 1)
+// are all accepted although none of them is a Triplet. It is exact for
+// every value of E, including negative and minimum values: the squares are
+// computed in 128 bits and never overflow.
 func IsTriplet[E constraints.Integer](a, b, c E) bool {
-	return a*a+b*b == c*c
+	a2 := mathx.Mul128(mathx.Abs64(a), mathx.Abs64(a))
+	b2 := mathx.Mul128(mathx.Abs64(b), mathx.Abs64(b))
+	c2 := mathx.Mul128(mathx.Abs64(c), mathx.Abs64(c))
+	lo, carry := bits.Add64(a2.Lo, b2.Lo, 0)
+	hi, carry := bits.Add64(a2.Hi, b2.Hi, carry)
+	// c² < 2^128, so a sum that carries out of 128 bits cannot equal it.
+	return carry == 0 && hi == c2.Hi && lo == c2.Lo
 }
 
 // PrimitiveTriplets returns every primitive triplet (gcd(A, B, C) = 1) with

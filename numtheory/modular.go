@@ -60,7 +60,10 @@ func IsCoprime[E constraints.Integer](a, b E) bool {
 
 // ExtGcd returns g = gcd(a, b) together with x and y such that
 // a*x + b*y = g (Bézout's identity), using the extended Euclidean
-// algorithm. g is never negative.
+// algorithm. g is never negative, with the same one exception as Gcd: a
+// gcd of 2^(bits-1), which arises only when a and b are each 0 or E's
+// minimum value, comes back as that (negative) minimum. For int8,
+// ExtGcd(-128, -128) returns g = -128.
 func ExtGcd[E constraints.Signed](a, b E) (g, x, y E) {
 	oldR, r := a, b
 	oldS, s := E(1), E(0)

@@ -123,8 +123,18 @@ func IsPerfect[E constraints.Integer](n E) bool {
 // wraps.
 func aliquotCmp(n uint64) int {
 	fs := mathx.Factor(n)
-	sigma, fits := uint64(1), true
-	for i := 0; i < len(fs) && fits; {
+	if sigma, ok := sigma64(fs); ok {
+		return cmp.Compare(sigma-n, n)
+	}
+	// σ(n) - n <=> n is σ(n) <=> 2n.
+	return sigmaBig(fs).Cmp(new(big.Int).Lsh(new(big.Int).SetUint64(n), 1))
+}
+
+// sigma64 returns σ(n), the sum of all divisors of n, from the sorted
+// prime factors fs of n (with repeats), and whether it fits in a uint64.
+func sigma64(fs []uint64) (uint64, bool) {
+	sigma := uint64(1)
+	for i := 0; i < len(fs); {
 		p := fs[i]
 		// term = 1 + p + ... + p^e; every power is <= n, only the sum and
 		// the running product can overflow.
@@ -132,34 +142,63 @@ func aliquotCmp(n uint64) int {
 		for ; i < len(fs) && fs[i] == p; i++ {
 			pk *= p
 			var carry uint64
-			term, carry = bits.Add64(term, pk, 0)
-			fits = fits && carry == 0
+			if term, carry = bits.Add64(term, pk, 0); carry != 0 {
+				return 0, false
+			}
 		}
 		hi, lo := bits.Mul64(sigma, term)
-		fits = fits && hi == 0
+		if hi != 0 {
+			return 0, false
+		}
 		sigma = lo
 	}
-	if fits {
-		return cmp.Compare(sigma-n, n)
-	}
-	bigSigma := big.NewInt(1)
+	return sigma, true
+}
+
+// sigmaBig is sigma64 in math/big, for when σ(n) does not fit in a uint64.
+func sigmaBig(fs []uint64) *big.Int {
+	sigma := big.NewInt(1)
 	for i := 0; i < len(fs); {
 		p := new(big.Int).SetUint64(fs[i])
 		term, pk := big.NewInt(1), big.NewInt(1)
 		for q := fs[i]; i < len(fs) && fs[i] == q; i++ {
 			term.Add(term, pk.Mul(pk, p))
 		}
-		bigSigma.Mul(bigSigma, term)
+		sigma.Mul(sigma, term)
 	}
-	// σ(n) - n <=> n is σ(n) <=> 2n.
-	return bigSigma.Cmp(new(big.Int).Lsh(new(big.Int).SetUint64(n), 1))
+	return sigma
+}
+
+// aliquot64 returns the sum of the proper divisors of n >= 1, σ(n) - n,
+// and whether it fits in a uint64.
+func aliquot64(n uint64) (uint64, bool) {
+	fs := mathx.Factor(n)
+	if sigma, ok := sigma64(fs); ok {
+		return sigma - n, true
+	}
+	s := sigmaBig(fs)
+	s.Sub(s, new(big.Int).SetUint64(n))
+	return s.Uint64(), s.IsUint64()
 }
 
 // IsAmicable reports whether n is part of an amicable pair: m =
-// SumDivisors(n) differs from n and SumDivisors(m) == n.
+// SumDivisors(n) differs from n and SumDivisors(m) == n. It is false for
+// n <= 0. Both sums are computed exactly in uint64, falling back to
+// math/big where σ(n) does not fit, so the partner need not fit in E:
+// IsAmicable(uint8(220)) is true although its partner is 284. The one
+// limit is a partner of 2^64 or more, which cannot be checked within 64
+// bits; IsAmicable reports false for such an n.
 func IsAmicable[E constraints.Integer](n E) bool {
-	m := SumDivisors(n)
-	return m != n && SumDivisors(m) == n
+	if n <= 0 {
+		return false
+	}
+	u := uint64(n)
+	m, ok := aliquot64(u)
+	if !ok || m == u || m == 0 {
+		return false
+	}
+	back, ok := aliquot64(m)
+	return ok && back == u
 }
 
 // AmicablePairs returns every amicable pair (a, b) with a < b < limit, in

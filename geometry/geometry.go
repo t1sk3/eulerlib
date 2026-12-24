@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/t1sk3/eulerlib/v4/internal/mathx"
 	"github.com/t1sk3/go-utils/stream"
 	"github.com/t1sk3/go-utils/types/constraints"
 	"github.com/t1sk3/go-utils/types/vector"
@@ -19,10 +20,22 @@ type signedReal interface {
 }
 
 // AreColinear reports whether p1, p2 and p3 lie on one line, i.e. whether
-// p2-p1 and p3-p1 are parallel (their perp-dot product is 0). For float
-// vectors, compare (p2-p1).Cross(p3-p1) to 0 with a tolerance instead.
+// p2-p1 and p3-p1 are parallel (their perp-dot product is 0). It is exact
+// for every value of E: the differences and products are computed in 128
+// bits, so (p2-p1).Cross(p3-p1), which can overflow E, is never formed. For
+// float vectors, compare (p2-p1).Cross(p3-p1) to 0 with a tolerance
+// instead.
 func AreColinear[E constraints.Signed](p1, p2, p3 vector.Vec2[E]) bool {
-	return p2.Sub(p1).Cross(p3.Sub(p1)) == 0
+	// (x2-x1)(y3-y1) == (y2-y1)(x3-x1), comparing sign and magnitude.
+	nx2, dx2 := mathx.SignedDiff(int64(p2.X), int64(p1.X))
+	ny2, dy2 := mathx.SignedDiff(int64(p2.Y), int64(p1.Y))
+	nx3, dx3 := mathx.SignedDiff(int64(p3.X), int64(p1.X))
+	ny3, dy3 := mathx.SignedDiff(int64(p3.Y), int64(p1.Y))
+	l, r := mathx.Mul128(dx2, dy3), mathx.Mul128(dy2, dx3)
+	if l != r {
+		return false
+	}
+	return l == mathx.U128{} || (nx2 != ny3) == (ny2 != nx3)
 }
 
 // Quadrant returns the quadrant 1–4 of p, counter-clockwise from the
@@ -101,6 +114,7 @@ func (h Hex[E]) ToVec2() vector.Vec2[E] { return vector.Of2(h.Q, h.R) }
 func (h Hex[E]) String() string { return fmt.Sprintf("Hex(%v, %v)", h.Q, h.R) }
 
 // HexAreColinear reports whether three hexes lie on one line of the grid.
+// Like AreColinear, it is exact for every value of E.
 // No conversion to cartesian coordinates is needed: axial-to-cartesian is
 // an invertible linear map A, and cross(Au, Av) = det(A)·cross(u, v), so
 // the axial differences are parallel exactly when the cartesian ones are.
