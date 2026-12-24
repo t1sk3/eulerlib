@@ -2,7 +2,11 @@ package pythagoras
 
 import "testing"
 
-var sinkBool bool
+func BenchmarkPrimitiveTriplets(b *testing.B) {
+	for b.Loop() {
+		_ = PrimitiveTriplets(100_000).Count()
+	}
+}
 
 func BenchmarkIsTriplet(b *testing.B) {
 	for i := int64(0); b.Loop(); i++ {
@@ -15,3 +19,5 @@ func TestIsTripletAllocs(t *testing.T) {
 		t.Errorf("IsTriplet allocates %v times", n)
 	}
 }
+
+var sinkBool bool

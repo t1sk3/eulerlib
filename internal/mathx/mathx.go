@@ -99,3 +99,23 @@ func SignedDiff(a, b int64) (neg bool, mag uint64) {
 	}
 	return true, uint64(b) - uint64(a)
 }
+
+// Gcd returns gcd(a, b) by Euclid's algorithm, without taking absolute
+// values: for signed E the result can be negative (it has the sign that
+// the remainders leave it with), and callers that need |gcd| take it
+// themselves, so that a gcd of E's minimum value is not lost.
+func Gcd[E constraints.Integer](a, b E) E {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+
+// Reduce returns x mod m in [0, m) as a uint64. m must be positive.
+func Reduce[E constraints.Integer](x, m E) uint64 {
+	r := x % m
+	if r < 0 {
+		r += m
+	}
+	return uint64(r)
+}

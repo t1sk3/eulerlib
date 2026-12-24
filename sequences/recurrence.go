@@ -2,71 +2,8 @@ package sequences
 
 import (
 	"github.com/t1sk3/eulerlib/v4/internal/mathx"
-	"github.com/t1sk3/go-utils/stream"
 	"github.com/t1sk3/go-utils/types/constraints"
-	"github.com/t1sk3/go-utils/types/pair"
 )
-
-// Farey returns the Farey sequence of order n: every fraction a/b in
-// lowest terms with 0 <= a/b <= 1 and b <= n, in ascending order, as
-// (numerator, denominator) pairs from (0, 1) to (1, 1). Farey(3) yields
-// 0/1, 1/3, 1/2, 2/3, 1/1 (Project Euler #71–73). Each term follows from
-// the two before it, so nothing is sorted or stored. It is empty for
-// n < 1.
-func Farey[E constraints.Integer](n E) stream.Stream[pair.Pair[E, E]] {
-	return stream.FromSeq(func(yield func(pair.Pair[E, E]) bool) {
-		if n < 1 {
-			return
-		}
-		// uint64 keeps the intermediate values (up to 2n) from
-		// overflowing a narrow E.
-		N := uint64(n)
-		a, b, c, d := uint64(0), uint64(1), uint64(1), N
-		if !yield(pair.Of(E(a), E(b))) {
-			return
-		}
-		for c <= N {
-			k := (N + b) / d
-			a, b, c, d = c, d, k*c-a, k*d-b
-			if !yield(pair.Of(E(a), E(b))) {
-				return
-			}
-		}
-	})
-}
-
-// IsHappy reports whether n is a happy number: replacing it by the sum of
-// the squares of its digits, over and over, reaches 1 (7 → 49 → 97 → 130
-// → 10 → 1). Every other positive number falls into the cycle through 4,
-// which also contains 89 (Project Euler #92). It is false for n <= 0.
-func IsHappy[E constraints.Integer](n E) bool {
-	if n <= 0 {
-		return false
-	}
-	u := uint64(n)
-	for u != 1 && u != 4 {
-		var s uint64
-		for ; u > 0; u /= 10 {
-			s += (u % 10) * (u % 10)
-		}
-		u = s
-	}
-	return u == 1
-}
-
-// ChainLength returns the number of distinct terms in the chain start,
-// next(start), next(next(start)), ... before a term repeats (Project Euler
-// #74: 69 → 363600 → 1454 → 169 → 363601 → 1454 has five). It remembers
-// every term, and does not return if the chain never repeats.
-func ChainLength[T comparable](start T, next func(T) T) int {
-	seen := map[T]struct{}{}
-	for v := start; ; v = next(v) {
-		if _, ok := seen[v]; ok {
-			return len(seen)
-		}
-		seen[v] = struct{}{}
-	}
-}
 
 // LinearRecurrenceMod returns a(n) mod m for the sequence defined by its
 // first k terms, initial = a(0), ..., a(k-1), and the recurrence
@@ -88,13 +25,7 @@ func LinearRecurrenceMod[E constraints.Integer](coeffs, initial []E, n uint64, m
 		panic("sequences: LinearRecurrenceMod needs as many initial terms as coefficients")
 	}
 	mod := uint64(m)
-	reduce := func(x E) uint64 {
-		r := x % m
-		if r < 0 {
-			r += m
-		}
-		return uint64(r)
-	}
+	reduce := func(x E) uint64 { return mathx.Reduce(x, m) }
 	if n < uint64(k) {
 		return E(reduce(initial[n]))
 	}

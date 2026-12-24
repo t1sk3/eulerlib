@@ -68,13 +68,13 @@ func TestPartition(t *testing.T) {
 		t.Error("p(-1) should be 0")
 	}
 	// Brute-force count of partitions for small n.
-	var count func(n, max int) int
-	count = func(n, max int) int {
+	var count func(n, largest int) int
+	count = func(n, largest int) int {
 		if n == 0 {
 			return 1
 		}
 		c := 0
-		for k := min(n, max); k >= 1; k-- {
+		for k := min(n, largest); k >= 1; k-- {
 			c += count(n-k, k)
 		}
 		return c

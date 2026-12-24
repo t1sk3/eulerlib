@@ -43,7 +43,7 @@ func TestMemoize3(t *testing.T) {
 
 func TestMemoizeWithClear(t *testing.T) {
 	calls, offset := 0, 0
-	f, clear := MemoizeWithClear(func(n int) int {
+	f, clearCache := MemoizeWithClear(func(n int) int {
 		calls++
 		return n + offset
 	})
@@ -54,12 +54,12 @@ func TestMemoizeWithClear(t *testing.T) {
 	if f(1) != 1 {
 		t.Error("a cached value changed without a clear")
 	}
-	clear()
+	clearCache()
 	if f(1) != 11 || f(1) != 11 || calls != 3 {
 		t.Errorf("after clear: f(1) = %d, %d calls", f(1), calls)
 	}
-	clear()
-	clear() // clearing an empty cache is fine
+	clearCache()
+	clearCache() // clearing an empty cache is fine
 	if f(2) != 12 {
 		t.Error("after a second clear")
 	}

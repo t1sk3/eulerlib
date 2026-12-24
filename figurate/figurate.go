@@ -126,18 +126,18 @@ func Polygonals[E constraints.Integer](s E) stream.Stream[E] {
 		panic("figurate: polygonal numbers need s >= 3")
 	}
 	return stream.FromSeq(func(yield func(E) bool) {
-		max := mathx.MaxOf[E]()
+		maxE := mathx.MaxOf[E]()
 		// P(s, n+1) = P(s, n) + (s-2)n + 1.
 		v, n := E(1), E(1)
 		for {
 			if !yield(v) {
 				return
 			}
-			if n > (max-1)/(s-2) {
+			if n > (maxE-1)/(s-2) {
 				return
 			}
 			d := (s-2)*n + 1
-			if v > max-d {
+			if v > maxE-d {
 				return
 			}
 			v += d
