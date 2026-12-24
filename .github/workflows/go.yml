@@ -5,6 +5,10 @@ on:
     branches: [ "main" ]
   pull_request:
 
+# Every job only reads the repository.
+permissions:
+  contents: read
+
 jobs:
   build:
     name: ${{ matrix.go }}
@@ -40,3 +44,40 @@ jobs:
 
       - name: Test
         run: go test -race ./...
+
+  fuzz:
+    # A short run of every fuzz target, in parallel with the build jobs.
+    # A failing input is printed in the log; add it to the target's seeds.
+    name: fuzz
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Fuzz
+        run: |
+          for target in FuzzIsqrt FuzzIsPrime FuzzFactor; do
+            go test -run '^$' -fuzz "^${target}\$" -fuzztime 15s ./internal/mathx
+          done
+
+  api:
+    # Fails if the exported API is incompatible with the latest release.
+    # gorelease is run as a tool, not added to go.mod.
+    name: api compatibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # gorelease reads the release tags
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: gorelease
+        run: go run golang.org/x/exp/cmd/gorelease@v0.0.0-20261221221335-b60be12c2001
