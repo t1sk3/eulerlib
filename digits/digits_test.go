@@ -243,3 +243,30 @@ func mustPanic(t *testing.T, name string, f func()) {
 	}()
 	f()
 }
+
+func TestPowerSum(t *testing.T) {
+	if PowerSum(1634, 4) != 1634 || PowerSum(-19, 2) != 82 || PowerSum(0, 3) != 0 || PowerSum(0, 0) != 1 || PowerSum(905, 0) != 3 {
+		t.Error("PowerSum")
+	}
+	for n := range 3000 {
+		if PowerSum(n, 1) != Sum(n) {
+			t.Fatalf("PowerSum(%d, 1) != Sum", n)
+		}
+	}
+	// Euler #30: numbers equal to the sum of the fifth powers of their digits.
+	sum := 0
+	for n := 10; n < 6*59049; n++ {
+		if PowerSum(n, 5) == n {
+			sum += n
+		}
+	}
+	if sum != 443839 {
+		t.Errorf("Euler #30 = %d", sum)
+	}
+	defer func() {
+		if recover() == nil {
+			t.Error("PowerSum with k < 0 should panic")
+		}
+	}()
+	PowerSum(5, -1)
+}

@@ -320,3 +320,29 @@ func SumOf[E constraints.Integer]() stream.Collector[E, E] {
 		stream.Identity[E],
 	)
 }
+
+// PowerSum returns the sum of the k-th powers of the decimal digits of
+// |n|: PowerSum(1634, 4) = 1 + 1296 + 81 + 256 = 1634 (Project Euler #30;
+// k = 2 is the step of the happy-number sequence). 0^0 counts as 1. It
+// panics if k < 0.
+func PowerSum[E constraints.Integer](n E, k int) E {
+	if k < 0 {
+		panic("digits: PowerSum with a negative exponent")
+	}
+	var pow [10]E
+	for d := range pow {
+		pow[d] = 1
+		for range k {
+			pow[d] *= E(d)
+		}
+	}
+	u := mathx.Abs64(n)
+	var s E
+	for {
+		s += pow[u%10]
+		u /= 10
+		if u == 0 {
+			return s
+		}
+	}
+}
