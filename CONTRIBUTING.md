@@ -63,7 +63,7 @@ Keep each pull request to one concern. If you notice an unrelated problem, open 
 ## Documentation
 
 - Add an entry under `## Unreleased` in `CHANGELOG.md` for every change a user could notice, including a corrected result.
-- [docs/reference.md](docs/reference.md) lists every exported identifier. Add yours to it.
+- [docs/reference.md](docs/reference.md) lists every exported identifier of eulerlib, and the Reference section of [workbench/README.md](workbench/README.md) every one of the workbench. Add yours to the right one. The deprecated `plot`, `progress` and `stopwatch` wrappers in eulerlib are documented only by the workbench.
 - Every Go snippet in `readme.md` is repeated in `example_readme_test.go`, so `go test` checks that it compiles and prints what the readme claims. Change both together.
 - Add a runnable `Example` for an exported function whose use is not obvious from its signature.
 - Write plainly: no marketing language, badges or emoji.

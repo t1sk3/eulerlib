@@ -4,6 +4,14 @@ All notable changes to eulerlib are documented here. This project follows [Seman
 
 ## Unreleased
 
+### Deprecated
+
+- `plot`, `progress` and `stopwatch` moved to the new module [`github.com/t1sk3/eulerlib/workbench`](workbench/README.md), released separately as `workbench/v1.0.0`. In eulerlib v4 they are now wrappers around it, with the same API and behaviour, and are deprecated. Import `github.com/t1sk3/eulerlib/workbench/{plot,progress,stopwatch}` in new code. They will be removed in v5.
+
+### Changed
+
+- eulerlib requires `github.com/t1sk3/eulerlib/workbench v1.0.0`, which now provides the progressbar and go-echarts requirements. The selected versions of every other module are unchanged.
+
 ## v4.1.1 (2026-12-24)
 
 Bug fixes, a faster `IsPrime` for 32-bit values, and documentation. No exported API was added or removed. This release also retracts v4.0.1 (see below), so `go get` and `go list -m -u` stop offering it.

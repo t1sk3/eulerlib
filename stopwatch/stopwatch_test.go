@@ -1,16 +1,18 @@
-package stopwatch
+package stopwatch_test
 
 import (
 	"bytes"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/t1sk3/eulerlib/v4/stopwatch"
 )
 
 func TestStartPrintsLabelAndReturnsElapsed(t *testing.T) {
 	var buf bytes.Buffer
 
-	stop := Start("brute force", WithWriter(&buf))
+	stop := stopwatch.Start("brute force", stopwatch.WithWriter(&buf))
 	time.Sleep(5 * time.Millisecond)
 	elapsed := stop()
 
@@ -27,10 +29,10 @@ func TestTimeRunsFnAndReturnsElapsed(t *testing.T) {
 	var buf bytes.Buffer
 
 	ran := false
-	elapsed := Time("part 1", func() {
+	elapsed := stopwatch.Time("part 1", func() {
 		ran = true
 		time.Sleep(5 * time.Millisecond)
-	}, WithWriter(&buf))
+	}, stopwatch.WithWriter(&buf))
 
 	if !ran {
 		t.Error("expected fn to be called")
