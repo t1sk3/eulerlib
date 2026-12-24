@@ -32,3 +32,14 @@ func TestConverters(t *testing.T) {
 		t.Errorf("Scatter2D of converted points: %v", err)
 	}
 }
+
+// Points2D and Points3D return nil for an empty sequence, as they did
+// before the package forwarded to the workbench.
+func TestPointsOfEmptySeqAreNil(t *testing.T) {
+	if got := plot.Points2D(slices.Values([]vector.Vec2[int](nil))); got != nil {
+		t.Errorf("Points2D(empty) = %#v, want nil", got)
+	}
+	if got := plot.Points3D(slices.Values([]vector.Vec3[int](nil))); got != nil {
+		t.Errorf("Points3D(empty) = %#v, want nil", got)
+	}
+}

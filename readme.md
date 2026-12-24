@@ -40,11 +40,10 @@ The imports are `github.com/t1sk3/eulerlib/v4/{digits,numtheory,primes}`. Every 
 | [`roman`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/roman) | Roman numerals |
 | [`geometry`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/geometry) | Colinearity and quadrants of 2D points, axial hex-grid coordinates |
 | [`memo`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/memo) | Memoization of functions of one to three arguments, including a goroutine-safe one |
-| [`progress`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/progress) | Progress bars over slices, counts, `iter.Seq`s and streams |
-| [`stopwatch`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/stopwatch) | Timing a run |
-| [`plot`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v4/plot) | HTML scatter plots in 2D and 3D, CSV export |
 
 [docs/reference.md](docs/reference.md) lists every function in one line each.
+
+Tools for working on a problem, such as progress bars, a stopwatch and scatter plots of intermediate results, are in the separate [workbench](workbench/README.md) module, `github.com/t1sk3/eulerlib/workbench`. The `plot`, `progress` and `stopwatch` packages in eulerlib v4 are deprecated wrappers around it.
 
 ## Working with streams
 
@@ -126,7 +125,7 @@ The public API uses types from [github.com/t1sk3/go-utils](https://github.com/t1
 - eulerlib requires go-utils v0.6.1. If your module requires a newer go-utils, Go uses that version for eulerlib too. If that release changed something eulerlib uses, eulerlib stops compiling until eulerlib is updated.
 - The methods you call on a returned `Stream` or `Optional` belong to go-utils. When eulerlib moves to a newer go-utils, those methods can change even though eulerlib's own signatures stay the same. This happened in v3.1.0, where go-utils v0.6 turned `stream.Map` and similar functions into methods. The changelog lists every go-utils upgrade.
 
-The module also requires [progressbar](https://github.com/schollz/progressbar) for `progress` and [go-echarts](https://github.com/go-echarts/go-echarts) for `plot`.
+The module also requires the [workbench](workbench/README.md) module for its deprecated `plot`, `progress` and `stopwatch` wrappers, and through it [progressbar](https://github.com/schollz/progressbar) and [go-echarts](https://github.com/go-echarts/go-echarts). v5 would drop these requirements together with the wrappers.
 
 ## Project Euler spoilers
 
