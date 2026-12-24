@@ -1,15 +1,38 @@
 # Changelog
 
-All notable changes to eulerlib are documented here. This project follows [Semantic Versioning](https://semver.org/); because Go modules encode breaking changes in the import path, a major bump also means the module path changes (e.g. `.../v2` → `.../v3`).
+All notable changes to eulerlib are documented here. This project follows [Semantic Versioning](https://semver.org/); because Go modules encode breaking changes in the import path, a major bump also means the module path changes (e.g. `.../v2` → `.../v3`). Dates are those of the tagged commit.
 
 ## Unreleased
+
+## v4.1.1 (not yet released)
+
+Bug fixes, a faster `IsPrime` for 32-bit values, and documentation. No exported API was added or removed. This release also retracts v4.0.1 (see below), so `go get` and `go list -m -u` stop offering it.
+
+### Fixed
+
+- `progress.Slice`, `N`, `Seq` and `Stream` filled the bar to its total when the loop ended early (a `break`, a `return` or a panic in the loop body), and `Seq` did the same for a sequence shorter than `total`: breaking at 10 of 100 ended on `100/100`. The last frame now shows the count reached, and is drawn even when the bar's redraw throttle would have skipped it. A loop that runs to the end still ends on the full count, and the completion newline from `WithWriter` is still written once. `Spinner` already showed the true count.
+- `geometry.AreColinear` and `HexAreColinear` computed the cross product in E, so it could wrap to 0: for `int64` they reported (0,0), (2^32,0), (0,2^32) as colinear, and for `int8` (31,-73), (127,92), (63,94). They now compare the two products in 128 bits and are exact for every signed type, including when the coordinate differences themselves overflow E.
+- `pythagoras.IsTriplet` squared in E and was true for wrapped values, such as `int32` (65536, 65536, 0) and `int64` (2^32, 2^32, 2^32). It is now exact for every integer type, including negative and minimum values. It still checks only a² + b² = c², so (4, 3, 5), (-3, 4, 5) and (0, 1, 1) are accepted; this is now documented.
+- `numtheory.IsAmicable` summed divisors in E, so a partner that did not fit wrapped: `IsAmicable(uint8(220))` was false. Both sums are now exact in uint64 (falling back to math/big). It reports false for the one case it cannot check: a partner of 2^64 or more.
+- `primes.IsCircular` built the rotations of 20-digit `uint64` values in 64 bits, where they can wrap. No input is known for which this gave a wrong answer, but it is now exact by construction: rotations are computed in 128 bits and tested with a deterministic Miller–Rabin test. It also no longer allocates.
+- Documented that `digits.Rotations` wraps a rotation that does not fit in E (including 20-digit `uint64` values), and that `numtheory.ExtGcd` has the same exception as `Gcd`: for `int8`, `ExtGcd(-128, -128)` returns g = -128.
+
+### Changed
+
+- `primes.IsPrime` (and everything built on it: `NextPrime`, `PrevPrime`, `Sieve.IsPrime` above the sieve, `numtheory.ModSqrt`, ...) uses Miller–Rabin with the bases 2, 7 and 61 and plain 64-bit arithmetic for n < 2^32, instead of 12 bases with 128-bit products. That test is deterministic below 4,759,123,141. Testing every n below 5,000,000 went from 454 ms to 128 ms on an Apple M5; inputs of 2^32 and above are unchanged.
+
+### Documentation
+
+- The readme is now an introduction: what eulerlib is, a quick start, the packages, streams, what is exact and what wraps (replacing the claim that everything is exact over the full 64-bit range), which function to choose with measured times, and what the go-utils v0 dependency means for you. The per-package tables moved to [docs/reference.md](docs/reference.md), which now lists every exported identifier; the v3 to v4 guide moved to [docs/upgrading.md](docs/upgrading.md); benchmarks are in [docs/performance.md](docs/performance.md); and [CONTRIBUTING.md](CONTRIBUTING.md) is new.
+
+## v4.1.0 (2026-11-13)
 
 ### Added
 
 - `numtheory`: `MultiplicativeOrder`, `RecurringCycleLength`, `Jacobi`, `ModSqrt` (Tonelli–Shanks), `PrimitiveRoot`, `Iroot`, `PerfectPower`, `SumOfTwoSquares`, `DivisorCountSieve`, `SqrtContinuedFraction`, `SqrtCFTerms`, `ECFTerms`, `Convergents` and `Pell`.
 - `primes`: `Pi` and `SumUpTo` count and sum the primes up to n without enumerating them (O(n^¾) time, O(√n) memory); `Nth`, `IsPrimeBig`, `IsCircular`, `IsTruncatable`, `IsLeftTruncatable`, `IsRightTruncatable`.
 - `combinatorics`: `Catalan`, `Derangements`, `Bell`, `Stirling1`, `Stirling2`, `WaysToSum`, `BinomialMod` (Lucas), `FactorialsMod`, and the streams `KPermutations`, `CombinationsWithReplacement` and `Partitions`.
-- `digits`: `Rotations`, `Signature`, `IsPermutation`, `PowerSum`, `LookAndSay`, `ChampernowneDigit`.
+- `digits`: `Rotations`, `Signature`, `IsPermutation`, `PowerSum`, `LookAndSay`, `ChampernowneDigit`; and `OfBigInt`, `SumBigInt` and `SumDigitString` (the digits and digit sum of a `*big.Int`, and a faster digit sum for strings known to contain only digits).
 - `sequences`: `Farey`, `IsHappy`, `ChainLength`, `LinearRecurrenceMod`.
 - `figurate`: `PolygonalIndex`, `IsPolygonal`.
 - `memo`: `Memoize3`, `MemoizeWithClear`.
@@ -29,24 +52,11 @@ From a review of v4.0.0.
 - `combinatorics.Binomial` returned 0 for a `uint64` n above `MaxInt64`.
 - `numtheory.Gcd` documents its one negative result (a gcd of 2^(bits-1) in a signed type).
 
-### Changed since v4.1.0
+## v4.0.1 (2026-11-13), retracted
 
-- `primes.IsPrime` (and everything built on it: `NextPrime`, `PrevPrime`, `Sieve.IsPrime` above the sieve, `numtheory.ModSqrt`, ...) uses Miller–Rabin with the bases 2, 7 and 61 and plain 64-bit arithmetic for n < 2^32, instead of 12 bases with 128-bit products. That test is deterministic below 4,759,123,141. Testing every n below 5,000,000 went from 454 ms to 128 ms on an Apple M5; inputs of 2^32 and above are unchanged.
+v4.0.1 was tagged on the merge commit of the v4.1.0 changes, so its files are identical to v4.1.0: despite the patch number, it contains every v4.1.0 addition and fix. It is retracted in v4.1.1; use v4.1.0 or later, which has the same code.
 
-### Documentation since v4.1.0
-
-- The readme is now an introduction: what eulerlib is, a quick start, the packages, streams, what is exact and what wraps (replacing the claim that everything is exact over the full 64-bit range), which function to choose with measured times, and what the go-utils v0 dependency means for you. The per-package tables moved to [docs/reference.md](docs/reference.md), which now lists every exported identifier; the v3 to v4 guide moved to [docs/upgrading.md](docs/upgrading.md); benchmarks are in [docs/performance.md](docs/performance.md); and [CONTRIBUTING.md](CONTRIBUTING.md) is new.
-
-### Fixed since v4.1.0
-
-- `progress.Slice`, `N`, `Seq` and `Stream` filled the bar to its total when the loop ended early (a `break`, a `return` or a panic in the loop body), and `Seq` did the same for a sequence shorter than `total`: breaking at 10 of 100 ended on `100/100`. The last frame now shows the count reached, and is drawn even when the bar's redraw throttle would have skipped it. A loop that runs to the end still ends on the full count, and the completion newline from `WithWriter` is still written once. `Spinner` already showed the true count.
-- `geometry.AreColinear` and `HexAreColinear` computed the cross product in E, so it could wrap to 0: for `int64` they reported (0,0), (2^32,0), (0,2^32) as colinear, and for `int8` (31,-73), (127,92), (63,94). They now compare the two products in 128 bits and are exact for every signed type, including when the coordinate differences themselves overflow E.
-- `pythagoras.IsTriplet` squared in E and was true for wrapped values, such as `int32` (65536, 65536, 0) and `int64` (2^32, 2^32, 2^32). It is now exact for every integer type, including negative and minimum values. It still checks only a² + b² = c², so (4, 3, 5), (-3, 4, 5) and (0, 1, 1) are accepted; this is now documented.
-- `numtheory.IsAmicable` summed divisors in E, so a partner that did not fit wrapped: `IsAmicable(uint8(220))` was false. Both sums are now exact in uint64 (falling back to math/big). It reports false for the one case it cannot check: a partner of 2^64 or more.
-- `primes.IsCircular` built the rotations of 20-digit `uint64` values in 64 bits, where they can wrap. No input is known for which this gave a wrong answer, but it is now exact by construction: rotations are computed in 128 bits and tested with a deterministic Miller–Rabin test. It also no longer allocates.
-- Documented that `digits.Rotations` wraps a rotation that does not fit in E (including 20-digit `uint64` values), and that `numtheory.ExtGcd` has the same exception as `Gcd`: for `int8`, `ExtGcd(-128, -128)` returns g = -128.
-
-## v4.0.0
+## v4.0.0 (2026-11-10)
 
 The migration table, with code, is in [docs/upgrading.md](docs/upgrading.md).
 
@@ -95,7 +105,7 @@ The migration table, with code, is in [docs/upgrading.md](docs/upgrading.md).
 - `CRT` could overflow for moduli whose product is close to `MaxInt64`.
 - `num_theory.AmicablePairsBelow` could return pairs whose larger member was not below the limit.
 
-## v3.1.0
+## v3.1.0 (2026-11-10)
 
 No exported signatures change in this release.
 
@@ -115,7 +125,7 @@ No exported signatures change in this release.
 - `num_theory.Factorize` looped up to `n` instead of `sqrt(n)`, so factorizing a large prime took O(n) steps (seconds for 10^9+7). It now stops at `sqrt(n)` (written as `i <= n/i` so it can't overflow) and is cross-checked against the old implementation for every n in [0, 5000].
 - `progress.ProgressBar`, `ProgressBarN` and `Spinner` created (and drew) their bar when the function was called rather than when iteration started, and ranging over the returned sequence twice reused an already finished bar. The bar is now created inside the sequence, so nothing is drawn before the loop starts and every loop gets a fresh bar.
 
-## v3.0.0
+## v3.0.0 (2026-10-30)
 
 ### Breaking
 
