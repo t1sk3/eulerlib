@@ -4,7 +4,7 @@ All notable changes to eulerlib are documented here. This project follows [Seman
 
 ## Unreleased
 
-## v4.1.1 (not yet released)
+## v4.1.1 (2026-12-24)
 
 Bug fixes, a faster `IsPrime` for 32-bit values, and documentation. No exported API was added or removed. This release also retracts v4.0.1 (see below), so `go get` and `go list -m -u` stop offering it.
 
