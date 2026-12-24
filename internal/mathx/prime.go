@@ -7,7 +7,8 @@ import (
 )
 
 // mrBases are the first 12 primes. Using all of them as Miller–Rabin
-// witnesses is deterministic for every n < 3.3e24, which covers uint64.
+// witnesses is deterministic for every n < 318665857834031151167461
+// (about 3.18e23), which covers uint64.
 var mrBases = [...]uint64{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}
 
 // IsPrime reports whether n is prime, using deterministic Miller–Rabin.
@@ -24,6 +25,9 @@ func IsPrime(n uint64) bool {
 	if n < 41*41 {
 		return true
 	}
+	if n < 1<<32 {
+		return isPrime32(n)
+	}
 	d := n - 1
 	s := bits.TrailingZeros64(d)
 	d >>= s
@@ -35,6 +39,38 @@ outer:
 		}
 		for r := 1; r < s; r++ {
 			x = MulMod(x, x, n)
+			if x == n-1 {
+				continue outer
+			}
+		}
+		return false
+	}
+	return true
+}
+
+// isPrime32 is IsPrime for an odd n < 2^32 with no factor below 41. The
+// bases 2, 7 and 61 are a deterministic Miller–Rabin test for every
+// n < 4759123141, and every product of two residues is below 2^64, so plain
+// uint64 arithmetic replaces the 128-bit MulMod.
+func isPrime32(n uint64) bool {
+	d := n - 1
+	s := bits.TrailingZeros64(d)
+	d >>= s
+outer:
+	for _, a := range [...]uint64{2, 7, 61} {
+		// x = a^d mod n.
+		x, b := uint64(1), a
+		for e := d; e > 0; e >>= 1 {
+			if e&1 == 1 {
+				x = x * b % n
+			}
+			b = b * b % n
+		}
+		if x == 1 || x == n-1 {
+			continue
+		}
+		for r := 1; r < s; r++ {
+			x = x * x % n
 			if x == n-1 {
 				continue outer
 			}
