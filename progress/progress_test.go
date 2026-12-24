@@ -53,9 +53,8 @@ func TestSliceStopsOnBreak(t *testing.T) {
 	if want := []int{1, 2}; len(got) != len(want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
-	if !strings.Contains(buf.String(), "2/5") {
-		t.Fatalf("expected final count 2/5 after break, got %q", buf.String())
-	}
+	// The last frame must show where the loop stopped, not a full bar.
+	checkFinal(t, buf.String(), "2/5")
 }
 
 func TestN(t *testing.T) {

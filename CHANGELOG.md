@@ -29,6 +29,10 @@ From a review of v4.0.0.
 - `combinatorics.Binomial` returned 0 for a `uint64` n above `MaxInt64`.
 - `numtheory.Gcd` documents its one negative result (a gcd of 2^(bits-1) in a signed type).
 
+### Fixed since v4.1.0
+
+- `progress.Slice`, `N`, `Seq` and `Stream` filled the bar to its total when the loop ended early (a `break`, a `return` or a panic in the loop body), and `Seq` did the same for a sequence shorter than `total`: breaking at 10 of 100 ended on `100/100`. The last frame now shows the count reached, and is drawn even when the bar's redraw throttle would have skipped it. A loop that runs to the end still ends on the full count, and the completion newline from `WithWriter` is still written once. `Spinner` already showed the true count.
+
 ## v4.0.0
 
 The migration table, with code, is in [readme.md](readme.md#upgrading-from-v3).
