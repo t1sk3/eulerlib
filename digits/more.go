@@ -14,6 +14,12 @@ import (
 // Rotations(197) is [197 971 719] (Project Euler #35). There is one per
 // digit, so repeated digits give repeated values. A rotation that starts
 // with zeros loses them: Rotations(109) is [109 91 910].
+//
+// Like Reverse, a rotation that does not fit in E wraps silently: for
+// int8, Rotations(127) contains 271 - 256 = 15. This includes uint64 values
+// of 20 digits, whose rotations can exceed 2^64 (for 11111111111111111113,
+// the last rotation 31111111111111111111 wraps). primes.IsCircular does not
+// have this limit.
 func Rotations[E constraints.Integer](n E) []E {
 	u := mathx.Abs64(n)
 	c := Count(u)

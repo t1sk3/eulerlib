@@ -32,6 +32,11 @@ From a review of v4.0.0.
 ### Fixed since v4.1.0
 
 - `progress.Slice`, `N`, `Seq` and `Stream` filled the bar to its total when the loop ended early (a `break`, a `return` or a panic in the loop body), and `Seq` did the same for a sequence shorter than `total`: breaking at 10 of 100 ended on `100/100`. The last frame now shows the count reached, and is drawn even when the bar's redraw throttle would have skipped it. A loop that runs to the end still ends on the full count, and the completion newline from `WithWriter` is still written once. `Spinner` already showed the true count.
+- `geometry.AreColinear` and `HexAreColinear` computed the cross product in E, so it could wrap to 0: for `int64` they reported (0,0), (2^32,0), (0,2^32) as colinear, and for `int8` (31,-73), (127,92), (63,94). They now compare the two products in 128 bits and are exact for every signed type, including when the coordinate differences themselves overflow E.
+- `pythagoras.IsTriplet` squared in E and was true for wrapped values, such as `int32` (65536, 65536, 0) and `int64` (2^32, 2^32, 2^32). It is now exact for every integer type, including negative and minimum values. It still checks only a² + b² = c², so (4, 3, 5), (-3, 4, 5) and (0, 1, 1) are accepted; this is now documented.
+- `numtheory.IsAmicable` summed divisors in E, so a partner that did not fit wrapped: `IsAmicable(uint8(220))` was false. Both sums are now exact in uint64 (falling back to math/big). It reports false for the one case it cannot check: a partner of 2^64 or more.
+- `primes.IsCircular` built the rotations of 20-digit `uint64` values in 64 bits, where they can wrap. No input is known for which this gave a wrong answer, but it is now exact by construction: rotations are computed in 128 bits and tested with a deterministic Miller–Rabin test. It also no longer allocates.
+- Documented that `digits.Rotations` wraps a rotation that does not fit in E (including 20-digit `uint64` values), and that `numtheory.ExtGcd` has the same exception as `Gcd`: for `int8`, `ExtGcd(-128, -128)` returns g = -128.
 
 ## v4.0.0
 

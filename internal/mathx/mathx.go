@@ -80,3 +80,22 @@ func Abs64[E constraints.Integer](n E) uint64 {
 	}
 	return uint64(n)
 }
+
+// U128 is an unsigned 128-bit integer, for exact intermediate products.
+type U128 struct{ Hi, Lo uint64 }
+
+// Mul128 returns a*b as a 128-bit value; it cannot overflow.
+func Mul128(a, b uint64) U128 {
+	hi, lo := bits.Mul64(a, b)
+	return U128{hi, lo}
+}
+
+// SignedDiff returns a - b as a sign and a magnitude. It is exact for
+// every pair of int64 values: the magnitude of the difference is below
+// 2^64 even when the difference itself does not fit in an int64.
+func SignedDiff(a, b int64) (neg bool, mag uint64) {
+	if a >= b {
+		return false, uint64(a) - uint64(b)
+	}
+	return true, uint64(b) - uint64(a)
+}

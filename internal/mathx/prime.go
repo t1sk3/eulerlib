@@ -1,6 +1,7 @@
 package mathx
 
 import (
+	"math/big"
 	"math/bits"
 	"slices"
 )
@@ -132,4 +133,42 @@ func gcd(a, b uint64) uint64 {
 		a, b = b, a%b
 	}
 	return a
+}
+
+// IsPrime128 reports whether n is prime. It is exact for every n below
+// 318665857834031151167461 (about 3.18e23), the bound below which
+// Miller–Rabin with the first 12 primes as bases is deterministic; that
+// covers every number of up to 23 digits. For n < 2^64 it is IsPrime;
+// above, it uses math/big and allocates.
+func IsPrime128(n U128) bool {
+	if n.Hi == 0 {
+		return IsPrime(n.Lo)
+	}
+	for _, p := range mrBases {
+		if bits.Rem64(n.Hi, n.Lo, p) == 0 {
+			return false // n > p
+		}
+	}
+	nb := new(big.Int).SetUint64(n.Hi)
+	nb.Lsh(nb, 64).Or(nb, new(big.Int).SetUint64(n.Lo))
+	one := big.NewInt(1)
+	nm1 := new(big.Int).Sub(nb, one)
+	s := nm1.TrailingZeroBits()
+	d := new(big.Int).Rsh(nm1, s)
+	a, x := new(big.Int), new(big.Int)
+outer:
+	for _, p := range mrBases {
+		x.Exp(a.SetUint64(p), d, nb)
+		if x.Cmp(one) == 0 || x.Cmp(nm1) == 0 {
+			continue
+		}
+		for r := uint(1); r < s; r++ {
+			x.Mul(x, x).Mod(x, nb)
+			if x.Cmp(nm1) == 0 {
+				continue outer
+			}
+		}
+		return false
+	}
+	return true
 }
