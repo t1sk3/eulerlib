@@ -19,7 +19,7 @@ func Example() {
 
 // Project Euler #2: the sum of the even Fibonacci numbers up to four million.
 func ExampleAll() {
-	fmt.Println(stream.Sum(fibonacci.All[int]().TakeWhile(stream.AtMost(4_000_000)).Filter(stream.IsEven[int])))
+	fmt.Println(stream.Sum(stream.FromSeq(fibonacci.All[int]()).TakeWhile(stream.AtMost(4_000_000)).Filter(stream.IsEven[int])))
 	// Output: 4613732
 }
 

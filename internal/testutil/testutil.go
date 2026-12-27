@@ -5,49 +5,54 @@ package testutil
 
 import (
 	"bytes"
+	"iter"
 	"reflect"
 	"runtime"
 	"runtime/pprof"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/t1sk3/go-utils/stream"
 )
 
-// Reusable fails t unless consuming the first n elements of s twice gives
-// the same elements both times. For a finite stream, n < 0 consumes all of
+// Reusable fails t unless consuming the first n elements of seq twice gives
+// the same elements both times. For a finite sequence, n < 0 consumes all of
 // it.
-func Reusable[E any](t testing.TB, s stream.Stream[E], n int) {
+func Reusable[E any](t testing.TB, seq iter.Seq[E], n int) {
 	t.Helper()
 	take := func() []E {
-		if n < 0 {
-			return s.ToSlice()
+		var out []E
+		if n == 0 {
+			return out
 		}
-		return s.Limit(n).ToSlice()
+		for v := range seq {
+			if out = append(out, v); len(out) == n {
+				break
+			}
+		}
+		return out
 	}
 	first, second := take(), take()
 	if !reflect.DeepEqual(first, second) {
-		t.Fatalf("stream is not reusable: first pass %v, second pass %v", first, second)
+		t.Fatalf("sequence is not reusable: first pass %v, second pass %v", first, second)
 	}
 }
 
-// EarlyExit ranges over s, breaks out after k elements, and fails t if a
+// EarlyExit ranges over seq, breaks out after k elements, and fails t if a
 // goroutine is left behind: runtime.NumGoroutine must return to its
 // starting value, and the goroutineleak profile must not list any eulerlib
 // frame.
-func EarlyExit[E any](t testing.TB, s stream.Stream[E], k int) {
+func EarlyExit[E any](t testing.TB, seq iter.Seq[E], k int) {
 	t.Helper()
 	before := runtime.NumGoroutine()
 	i := 0
-	for range s.All() {
+	for range seq {
 		i++
 		if i >= k {
 			break
 		}
 	}
 	if i < k {
-		t.Fatalf("stream ended after %d elements, wanted at least %d to test early exit", i, k)
+		t.Fatalf("sequence ended after %d elements, wanted at least %d to test early exit", i, k)
 	}
 	NoLeaks(t, before)
 }

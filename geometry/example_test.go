@@ -2,6 +2,7 @@ package geometry_test
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/t1sk3/eulerlib/v5/geometry"
 	"github.com/t1sk3/go-utils/geometry/vector"
@@ -13,7 +14,7 @@ func Example() {
 
 	h := geometry.HexOf(1, -3)
 	fmt.Println(h, h.S(), h.Distance(geometry.HexOf(-2, 2)))
-	fmt.Println(geometry.HexRing(geometry.HexOf(0, 0), 1).Count())
+	fmt.Println(len(slices.Collect(geometry.HexRing(geometry.HexOf(0, 0), 1))))
 	// Output:
 	// true
 	// 2

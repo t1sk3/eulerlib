@@ -4,6 +4,8 @@ import (
 	"math/big"
 	"slices"
 	"testing"
+
+	"github.com/t1sk3/go-utils/stream"
 )
 
 func bigs(vs ...int64) []string {
@@ -57,7 +59,7 @@ func TestCountingNumbers(t *testing.T) {
 		for i := range items {
 			items[i] = i
 		}
-		count := Permutations(items).Filter(func(p []int) bool {
+		count := stream.FromSeq(Permutations(items)).Filter(func(p []int) bool {
 			for i, v := range p {
 				if i == v {
 					return false

@@ -1,7 +1,7 @@
 // Package numtheory provides number-theory functions: divisors and
 // divisor sums, prime factorization, gcd/lcm, modular arithmetic, powers
-// and roots, arithmetic functions (totient, Möbius), predicate builders for
-// Stream.Filter, and collectors for Stream.Collect.
+// and roots, arithmetic functions (totient, Möbius), predicate builders, and
+// collectors for go-utils' Stream.Collect.
 //
 // Functions document what they do with zero and negative inputs. As in the
 // rest of eulerlib, invalid arguments that are programmer errors (a zero
@@ -12,15 +12,13 @@ package numtheory
 
 import (
 	"cmp"
+	"iter"
 	"math/big"
 	"math/bits"
 	"slices"
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
-
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/pair"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // Divisors returns every positive divisor of n in ascending order,
@@ -204,18 +202,18 @@ func IsAmicable[E constraints.Integer](n E) bool {
 // AmicablePairs returns every amicable pair (a, b) with a < b < limit, in
 // ascending order of a (Project Euler #21). It uses SigmaSieve, so it needs
 // O(limit) memory.
-func AmicablePairs[E constraints.Integer](limit E) stream.Stream[pair.Pair[E, E]] {
-	return stream.FromSeq(func(yield func(pair.Pair[E, E]) bool) {
+func AmicablePairs[E constraints.Integer](limit E) iter.Seq2[E, E] {
+	return func(yield func(E, E) bool) {
 		if limit <= 2 {
 			return
 		}
 		s := SigmaSieve(limit - 1)
 		for a := E(2); a < limit; a++ {
 			if b := s[a]; b > a && b < limit && s[b] == a {
-				if !yield(pair.Of(a, b)) {
+				if !yield(a, b) {
 					return
 				}
 			}
 		}
-	})
+	}
 }

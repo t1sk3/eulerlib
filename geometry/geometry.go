@@ -5,12 +5,12 @@ package geometry
 
 import (
 	"fmt"
+	"iter"
 	"math"
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
 	"github.com/t1sk3/go-utils/geometry/vector"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // signedReal is the element types with a sign that the quadrant and hex
@@ -106,9 +106,9 @@ func (h Hex[E]) Neighbors() [6]Hex[E] {
 	return out
 }
 
-// ToVec2 returns (Q, R) as a vector, for vector arithmetic. It is not a
+// Vec2 returns (Q, R) as a vector, for vector arithmetic. It is not a
 // cartesian position; use HexToCartesian for that.
-func (h Hex[E]) ToVec2() vector.Vec2[E] { return vector.Of2(h.Q, h.R) }
+func (h Hex[E]) Vec2() vector.Vec2[E] { return vector.Of2(h.Q, h.R) }
 
 // String formats h as "Hex(q, r)".
 func (h Hex[E]) String() string { return fmt.Sprintf("Hex(%v, %v)", h.Q, h.R) }
@@ -119,7 +119,7 @@ func (h Hex[E]) String() string { return fmt.Sprintf("Hex(%v, %v)", h.Q, h.R) }
 // an invertible linear map A, and cross(Au, Av) = det(A)·cross(u, v), so
 // the axial differences are parallel exactly when the cartesian ones are.
 func HexAreColinear[E constraints.Signed](p1, p2, p3 Hex[E]) bool {
-	return AreColinear(p1.ToVec2(), p2.ToVec2(), p3.ToVec2())
+	return AreColinear(p1.Vec2(), p2.Vec2(), p3.Vec2())
 }
 
 // HexSameQuadrant reports whether p1 and p2 are in the same quadrant of the
@@ -127,7 +127,7 @@ func HexAreColinear[E constraints.Signed](p1, p2, p3 Hex[E]) bool {
 // apart, so these are not the cartesian quadrants of HexToCartesian's
 // output; they partition the grid in their own right.
 func HexSameQuadrant[E constraints.Signed](p1, p2 Hex[E]) bool {
-	return SameQuadrant(p1.ToVec2(), p2.ToVec2())
+	return SameQuadrant(p1.Vec2(), p2.Vec2())
 }
 
 // CartesianToHex converts a cartesian point to fractional axial
@@ -164,8 +164,8 @@ func RoundHex[E constraints.Float](h Hex[E]) Hex[E] {
 // HexRing returns the hexes at exactly radius steps from center, walking
 // counter-clockwise; 6·radius of them, or just center for radius 0, and
 // none for radius < 0.
-func HexRing[E constraints.Signed](center Hex[E], radius int) stream.Stream[Hex[E]] {
-	return stream.FromSeq(func(yield func(Hex[E]) bool) {
+func HexRing[E constraints.Signed](center Hex[E], radius int) iter.Seq[Hex[E]] {
+	return func(yield func(Hex[E]) bool) {
 		if radius < 0 {
 			return
 		}
@@ -183,7 +183,7 @@ func HexRing[E constraints.Signed](center Hex[E], radius int) stream.Stream[Hex[
 				h = h.Add(Hex[E]{E(d[0]), E(d[1])})
 			}
 		}
-	})
+	}
 }
 
 func abs[E signedReal](x E) E {

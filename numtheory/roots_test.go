@@ -75,23 +75,23 @@ func TestSumOfTwoSquares(t *testing.T) {
 				wantA, wantB, want = a, b, true
 			}
 		}
-		got, ok := SumOfTwoSquares(n).Value()
-		if ok != want || got.First != wantA || got.Second != wantB {
-			t.Fatalf("SumOfTwoSquares(%d) = %v %v, want (%d, %d) %v", n, got, ok, wantA, wantB, want)
+		a, b, ok := SumOfTwoSquares(n)
+		if ok != want || a != wantA || b != wantB {
+			t.Fatalf("SumOfTwoSquares(%d) = (%d, %d) %v, want (%d, %d) %v", n, a, b, ok, wantA, wantB, want)
 		}
 	}
 	for n := 0; n <= 255; n++ {
-		a, okA := SumOfTwoSquares(uint8(n)).Value()
-		b, okB := SumOfTwoSquares(n).Value()
-		if okA != okB || int(a.First) != b.First || int(a.Second) != b.Second {
-			t.Fatalf("SumOfTwoSquares[uint8](%d) = %v %v", n, a, okA)
+		a8, b8, ok8 := SumOfTwoSquares(uint8(n))
+		a, b, ok := SumOfTwoSquares(n)
+		if ok8 != ok || int(a8) != a || int(b8) != b {
+			t.Fatalf("SumOfTwoSquares[uint8](%d) = (%d, %d) %v, want (%d, %d) %v", n, a8, b8, ok8, a, b, ok)
 		}
 	}
 	// A prime ≡ 1 (mod 4) is a sum of two squares; one ≡ 3 (mod 4) is not.
-	if p, ok := SumOfTwoSquares(uint64(1_000_000_009 * 4)).Value(); !ok || p.First*p.First+p.Second*p.Second != 4_000_000_036 {
-		t.Errorf("SumOfTwoSquares(4·(1e9+9)) = %v %v", p, ok)
+	if a, b, ok := SumOfTwoSquares(uint64(1_000_000_009 * 4)); !ok || a*a+b*b != 4_000_000_036 {
+		t.Errorf("SumOfTwoSquares(4·(1e9+9)) = (%d, %d) %v", a, b, ok)
 	}
-	if SumOfTwoSquares(1_000_000_007).IsPresent() {
+	if _, _, ok := SumOfTwoSquares(1_000_000_007); ok {
 		t.Error("1e9+7 ≡ 3 (mod 4) is not a sum of two squares")
 	}
 }

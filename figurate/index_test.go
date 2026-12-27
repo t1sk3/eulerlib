@@ -18,7 +18,7 @@ func TestPolygonalIndex(t *testing.T) {
 		}
 		for n := -3; n <= 30000; n++ {
 			want, ok := index[n]
-			got, gotOK := PolygonalIndex(s, n).Value()
+			got, gotOK := PolygonalIndex(s, n)
 			if gotOK != ok || got != want {
 				t.Fatalf("PolygonalIndex(%d, %d) = %d %v, want %d %v", s, n, got, gotOK, want, ok)
 			}
@@ -57,7 +57,7 @@ func TestPolygonalIndex(t *testing.T) {
 			if !want.IsUint64() || want.Uint64() != p {
 				t.Fatalf("polygonal(%d, %d) = %d, want %s", s, k, p, want)
 			}
-			if got, ok := PolygonalIndex(s, p).Value(); !ok || got != k {
+			if got, ok := PolygonalIndex(s, p); !ok || got != k {
 				t.Fatalf("PolygonalIndex(%d, %d) = %d %v, want %d", s, p, got, ok, k)
 			}
 			if k > 2 && (IsPolygonal(s, p-1) || (p < math.MaxUint64 && IsPolygonal(s, p+1))) {
@@ -65,8 +65,11 @@ func TestPolygonalIndex(t *testing.T) {
 			}
 		}
 	}
-	if !IsPolygonal(uint8(3), 253) || IsPolygonal(uint8(3), 254) || PolygonalIndex(int8(4), 121).OrZero() != 11 {
-		t.Error("PolygonalIndex on narrow types")
+	if !IsPolygonal(uint8(3), 253) || IsPolygonal(uint8(3), 254) {
+		t.Error("IsPolygonal on narrow types")
+	}
+	if k, ok := PolygonalIndex(int8(4), 121); !ok || k != 11 {
+		t.Errorf("PolygonalIndex[int8](4, 121) = %d %v, want 11", k, ok)
 	}
 	mustPanic(t, "PolygonalIndex(2, 5)", func() { PolygonalIndex(2, 5) })
 }

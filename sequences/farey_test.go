@@ -5,6 +5,7 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
 	"github.com/t1sk3/go-utils/core/pair"
+	"github.com/t1sk3/go-utils/stream"
 )
 
 func gcd(a, b int) int {
@@ -33,7 +34,7 @@ func TestFarey(t *testing.T) {
 				}
 			}
 		}
-		got := Farey(n).ToSlice()
+		got := stream.FromSeq2(Farey(n)).ToSlice()
 		if len(got) != len(want) {
 			t.Fatalf("Farey(%d) has %d terms, want %d", n, len(got), len(want))
 		}
@@ -44,11 +45,11 @@ func TestFarey(t *testing.T) {
 		}
 	}
 	// Euler #72 (for a small bound): the length is 1 + Σ φ(k).
-	if got := Farey(1000).Count(); got != 304193 {
+	if got := stream.FromSeq2(Farey(1000)).Count(); got != 304193 {
 		t.Errorf("len(Farey(1000)) = %d, want 304193", got)
 	}
 	// Narrow types: the intermediate values reach 2n.
-	a, b := Farey(int8(127)).ToSlice(), Farey(127).ToSlice()
+	a, b := stream.FromSeq2(Farey(int8(127))).ToSlice(), stream.FromSeq2(Farey(127)).ToSlice()
 	if len(a) != len(b) {
 		t.Fatalf("Farey[int8](127) has %d terms, want %d", len(a), len(b))
 	}
@@ -57,6 +58,6 @@ func TestFarey(t *testing.T) {
 			t.Fatalf("Farey[int8](127)[%d] = %v, want %v", i, a[i], b[i])
 		}
 	}
-	testutil.Reusable(t, Farey(12), -1)
-	testutil.EarlyExit(t, Farey(12), 5)
+	testutil.Reusable(t, stream.FromSeq2(Farey(12)).All(), -1)
+	testutil.EarlyExit(t, stream.FromSeq2(Farey(12)).All(), 5)
 }

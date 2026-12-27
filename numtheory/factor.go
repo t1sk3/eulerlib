@@ -6,9 +6,7 @@ import (
 	"math/big"
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
-
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/pair"
 )
 
 // Factors returns the prime factorization of n as (prime, exponent) pairs
@@ -106,48 +104,56 @@ func DistinctPrimeFactors[E constraints.Integer](n E) []E {
 	return out
 }
 
-// FactorizeBig returns the prime factorization of n as (prime, exponent)
-// pairs in ascending order of the prime. It returns an empty slice for
-// n < 2, and does not modify n. It uses trial division and stops as soon
-// as the remaining cofactor is prime (big.Int.ProbablyPrime, which is exact
-// below 2^64 and has no known counterexample above), so it is fast whenever
-// n has at most one large prime factor, and slow when n has two or more.
-func FactorizeBig(n *big.Int) []pair.Pair[*big.Int, int] {
-	out := []pair.Pair[*big.Int, int]{}
-	one := big.NewInt(1)
-	if n.Cmp(one) <= 0 {
-		return out
-	}
-	m := new(big.Int).Set(n)
-	q, r := new(big.Int), new(big.Int)
-	divide := func(p *big.Int) (divided bool) {
-		e := 0
-		for {
-			q.QuoRem(m, p, r)
-			if r.Sign() != 0 {
-				break
+// FactorsBig is Factors for a *big.Int: it returns the prime factorization
+// of n as (prime, exponent) pairs in ascending order of the prime. It
+// yields nothing for n < 2, and does not modify n. Every yielded *big.Int
+// is new, so the caller may keep or modify it.
+//
+// It uses trial division and stops as soon as the remaining cofactor is
+// prime (big.Int.ProbablyPrime, which is exact below 2^64 and has no known
+// counterexample above), so it is fast whenever n has at most one large
+// prime factor, and slow when n has two or more.
+//
+// n is read when the sequence is ranged over, not when FactorsBig is
+// called, so do not modify it in between.
+func FactorsBig(n *big.Int) iter.Seq2[*big.Int, int] {
+	return func(yield func(*big.Int, int) bool) {
+		one, two := big.NewInt(1), big.NewInt(2)
+		if n.Cmp(one) <= 0 {
+			return
+		}
+		m := new(big.Int).Set(n)
+		q, r := new(big.Int), new(big.Int)
+		// divide removes every factor p from m and returns how many there
+		// were.
+		divide := func(p *big.Int) (e int) {
+			for {
+				q.QuoRem(m, p, r)
+				if r.Sign() != 0 {
+					return e
+				}
+				m.Set(q)
+				e++
 			}
-			m.Set(q)
-			e++
 		}
-		if e > 0 {
-			out = append(out, pair.Of(new(big.Int).Set(p), e))
+		if e := divide(two); e > 0 && !yield(big.NewInt(2), e) {
+			return
 		}
-		return e > 0
+		p := big.NewInt(3)
+		sq := new(big.Int)
+		// The cofactor only needs a primality test when it has changed.
+		check := true
+		for m.Cmp(one) > 0 {
+			if (check && m.ProbablyPrime(20)) || sq.Mul(p, p).Cmp(m) > 0 {
+				yield(new(big.Int).Set(m), 1)
+				return
+			}
+			e := divide(p)
+			if e > 0 && !yield(new(big.Int).Set(p), e) {
+				return
+			}
+			check = e > 0
+			p.Add(p, two)
+		}
 	}
-	divide(big.NewInt(2))
-	p := big.NewInt(3)
-	two := big.NewInt(2)
-	sq := new(big.Int)
-	// The cofactor only needs a primality test when it has changed.
-	check := true
-	for m.Cmp(one) > 0 {
-		if (check && m.ProbablyPrime(20)) || sq.Mul(p, p).Cmp(m) > 0 {
-			out = append(out, pair.Of(new(big.Int).Set(m), 1))
-			break
-		}
-		check = divide(p)
-		p.Add(p, two)
-	}
-	return out
 }

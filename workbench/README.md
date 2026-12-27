@@ -32,7 +32,7 @@ fmt.Println(sum)
 | `Slice(s, opts...)` | `iter.Seq2[int, T]` over a slice |
 | `N(n, opts...)` | `iter.Seq[int]` over `[0, n)` |
 | `Spinner(opts...)` | Unbounded count with a spinner |
-| `Seq(seq, total, opts...)`, `Stream(s, total, opts...)` | Wrap any `iter.Seq` or stream; `total < 0` draws a spinner |
+| `Seq(seq, total, opts...)`, `Stream(s, total, opts...)` | Wrap any `iter.Seq` (such as eulerlib's sequences) or go-utils stream; `total < 0` draws a spinner |
 | `WithWidth`, `WithWriter`, `WithLabel` | Options; `Option` is an alias for `progressbar.Option`, so any of those works too |
 
 The bar is created when iteration starts, so a sequence can be ranged over more than once. If the loop ends early, the last frame shows the count reached.
