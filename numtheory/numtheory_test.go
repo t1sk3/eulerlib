@@ -57,11 +57,11 @@ func TestDivisors(t *testing.T) {
 		for _, d := range want[:len(want)-1] {
 			sum += d
 		}
-		if got := SumDivisors(n); got != sum {
-			t.Fatalf("SumDivisors(%d) = %d, want %d", n, got, sum)
+		if got := SumProperDivisors(n); got != sum {
+			t.Fatalf("SumProperDivisors(%d) = %d, want %d", n, got, sum)
 		}
 	}
-	if CountDivisors(0) != 0 || SumDivisors(0) != 0 || SumDivisors(1) != 0 {
+	if CountDivisors(0) != 0 || SumProperDivisors(0) != 0 || SumProperDivisors(1) != 0 {
 		t.Error("edge cases")
 	}
 	// A square near the top of int64, where math.Sqrt is inexact.
@@ -71,15 +71,15 @@ func TestDivisors(t *testing.T) {
 	}
 }
 
-func TestSigmaSieve(t *testing.T) {
-	s := SigmaSieve(10_000)
+func TestProperDivisorSumSieve(t *testing.T) {
+	s := ProperDivisorSumSieve(10_000)
 	for i := range 10_001 {
-		if s[i] != SumDivisors(i) {
-			t.Fatalf("SigmaSieve[%d] = %d, want %d", i, s[i], SumDivisors(i))
+		if s[i] != SumProperDivisors(i) {
+			t.Fatalf("ProperDivisorSumSieve[%d] = %d, want %d", i, s[i], SumProperDivisors(i))
 		}
 	}
-	if got := SigmaSieve(uint8(255)); got[255] != uint8(SumDivisors(255)) {
-		t.Error("SigmaSieve(uint8(255)) should not overflow its loop")
+	if got := ProperDivisorSumSieve(uint8(255)); got[255] != uint8(SumProperDivisors(255)) {
+		t.Error("ProperDivisorSumSieve(uint8(255)) should not overflow its loop")
 	}
 }
 
@@ -459,12 +459,12 @@ func TestLargeInputs(t *testing.T) {
 	if got := Divisors(p * q); !slices.Equal(got, []uint64{1, q, p, p * q}) {
 		t.Errorf("Divisors(p*q) = %v", got)
 	}
-	if got := SumDivisors(p * q); got != 1+p+q {
-		t.Errorf("SumDivisors(p*q) = %d", got)
+	if got := SumProperDivisors(p * q); got != 1+p+q {
+		t.Errorf("SumProperDivisors(p*q) = %d", got)
 	}
 	// 2^62 has 63 divisors; σ(2^62) - 2^62 = 2^62 - 1.
 	n := int64(1) << 62
-	if CountDivisors(n) != 63 || SumDivisors(n) != n-1 || len(Divisors(n)) != 63 {
+	if CountDivisors(n) != 63 || SumProperDivisors(n) != n-1 || len(Divisors(n)) != 63 {
 		t.Error("2^62")
 	}
 	// A highly composite number: compare against summing Divisors.
@@ -474,8 +474,8 @@ func TestLargeInputs(t *testing.T) {
 	for _, d := range ds[:len(ds)-1] {
 		sum += d
 	}
-	if len(ds) != 6720 || CountDivisors(hc) != 6720 || SumDivisors(hc) != sum || !slices.IsSorted(ds) {
-		t.Errorf("highly composite: %d divisors, sum %d vs %d", len(ds), SumDivisors(hc), sum)
+	if len(ds) != 6720 || CountDivisors(hc) != 6720 || SumProperDivisors(hc) != sum || !slices.IsSorted(ds) {
+		t.Errorf("highly composite: %d divisors, sum %d vs %d", len(ds), SumProperDivisors(hc), sum)
 	}
 }
 

@@ -11,7 +11,7 @@ import (
 )
 
 func Example() {
-	fmt.Println(numtheory.Divisors(28), numtheory.SumDivisors(28))
+	fmt.Println(numtheory.Divisors(28), numtheory.SumProperDivisors(28))
 	fmt.Println(numtheory.Factorize(360))
 	for p, e := range numtheory.Factors(600851475143) { // Project Euler #3
 		fmt.Printf("%d^%d;", p, e)
