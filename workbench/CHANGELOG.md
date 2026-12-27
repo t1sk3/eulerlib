@@ -4,8 +4,6 @@ Changes to `github.com/t1sk3/eulerlib/workbench/v2` (and, up to v1, `github.com/
 
 ## Unreleased
 
-## v2.0.0 (2026-12-27)
-
 ### Changed
 
 - **Breaking:** the module path is now `github.com/t1sk3/eulerlib/workbench/v2`. Change imports from `github.com/t1sk3/eulerlib/workbench/...` to `github.com/t1sk3/eulerlib/workbench/v2/...`.
