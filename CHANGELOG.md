@@ -4,6 +4,8 @@ All notable changes to eulerlib are documented here. This project follows [Seman
 
 ## Unreleased
 
+## v5.0.0 (2026-12-27)
+
 v5: the module path is `github.com/t1sk3/eulerlib/v5`, and the API follows Go conventions more closely: sequences are standard iterators and missing results are `(value, ok)`. [docs/upgrading.md](docs/upgrading.md) says how to move.
 
 ### Added
