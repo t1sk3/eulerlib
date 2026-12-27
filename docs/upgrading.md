@@ -35,6 +35,7 @@ v5 returns standard iterators and `(value, ok)` results where v4 returned go-uti
    | `sequences.LongestCollatz(limit)` as a pair | `start, length := sequences.LongestCollatz(limit)` |
    | `numtheory.FactorizeBig(n)` | `for p, e := range numtheory.FactorsBig(n)` |
    | `h.ToVec2()` (`geometry.Hex`) | `h.Vec2()` |
+   | `numtheory.SumDivisors(n)`, `SigmaSieve(n)` | `numtheory.SumProperDivisors(n)`, `ProperDivisorSumSieve(n)`; same results |
 
 # Upgrading from v3 to v4
 

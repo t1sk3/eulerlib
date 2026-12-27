@@ -56,11 +56,12 @@ func CountDivisors[E constraints.Integer](n E) int {
 	return c
 }
 
-// SumDivisors returns the sum of the proper divisors of n (every positive
-// divisor except n itself). It returns 0 for n <= 1. It is computed from
-// n's prime factorization as σ(n) - n in wrapping arithmetic, so the result
-// is correct whenever it fits in E, even if σ(n) does not.
-func SumDivisors[E constraints.Integer](n E) E {
+// SumProperDivisors returns the sum of the proper divisors of n: every
+// positive divisor except n itself, so unlike Divisors and CountDivisors it
+// leaves out n. It returns 0 for n <= 1. It is computed from n's prime
+// factorization as σ(n) - n in wrapping arithmetic, so the result is correct
+// whenever it fits in E, even if σ(n) does not.
+func SumProperDivisors[E constraints.Integer](n E) E {
 	if n <= 1 {
 		return 0
 	}
@@ -76,13 +77,14 @@ func SumDivisors[E constraints.Integer](n E) E {
 	return sigma - n
 }
 
-// SigmaSieve returns a table s of length n+1 where s[i] = SumDivisors(i),
-// the sum of the proper divisors of i, for every i in [0, n]. It runs in
-// O(n log n), much faster than calling SumDivisors for every i when you
-// need all of them (Project Euler #21, #23). It panics if n < 0.
-func SigmaSieve[E constraints.Integer](n E) []E {
+// ProperDivisorSumSieve returns a table s of length n+1 where s[i] =
+// SumProperDivisors(i), the sum of the divisors of i except i itself, for
+// every i in [0, n]. It runs in O(n log n), much faster than calling
+// SumProperDivisors for every i when you need all of them (Project Euler
+// #21, #23). It panics if n < 0.
+func ProperDivisorSumSieve[E constraints.Integer](n E) []E {
 	if n < 0 {
-		panic("numtheory: SigmaSieve of a negative number")
+		panic("numtheory: ProperDivisorSumSieve of a negative number")
 	}
 	s := make([]E, uint64(n)+1)
 	for d := E(1); d <= n/2; d++ {
@@ -180,7 +182,7 @@ func aliquot64(n uint64) (uint64, bool) {
 }
 
 // IsAmicable reports whether n is part of an amicable pair: m =
-// SumDivisors(n) differs from n and SumDivisors(m) == n. It is false for
+// SumProperDivisors(n) differs from n and SumProperDivisors(m) == n. It is false for
 // n <= 0. Both sums are computed exactly in uint64, falling back to
 // math/big where σ(n) does not fit, so the partner need not fit in E:
 // IsAmicable(uint8(220)) is true although its partner is 284. The one
@@ -200,14 +202,14 @@ func IsAmicable[E constraints.Integer](n E) bool {
 }
 
 // AmicablePairs returns every amicable pair (a, b) with a < b < limit, in
-// ascending order of a (Project Euler #21). It uses SigmaSieve, so it needs
-// O(limit) memory.
+// ascending order of a (Project Euler #21). It uses ProperDivisorSumSieve,
+// so it needs O(limit) memory.
 func AmicablePairs[E constraints.Integer](limit E) iter.Seq2[E, E] {
 	return func(yield func(E, E) bool) {
 		if limit <= 2 {
 			return
 		}
-		s := SigmaSieve(limit - 1)
+		s := ProperDivisorSumSieve(limit - 1)
 		for a := E(2); a < limit; a++ {
 			if b := s[a]; b > a && b < limit && s[b] == a {
 				if !yield(a, b) {

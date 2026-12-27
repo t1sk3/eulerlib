@@ -24,8 +24,8 @@ Sequences are standard iterators, `iter.Seq` or `iter.Seq2`. Wrap one with go-ut
 
 | Function | Description |
 |---|---|
-| `Divisors(n)`, `CountDivisors(n)`, `SumDivisors(n)` | Ascending divisors / their count / sum of proper divisors |
-| `SigmaSieve(n)` | `SumDivisors(i)` for every i ≤ n in O(n log n) |
+| `Divisors(n)`, `CountDivisors(n)`, `SumProperDivisors(n)` | Ascending divisors / their count / sum of the proper divisors, which leave out n |
+| `ProperDivisorSumSieve(n)` | `SumProperDivisors(i)` for every i ≤ n in O(n log n) |
 | `IsAbundant`, `IsDeficient`, `IsPerfect`, `IsAmicable` | Divisor-sum predicates, exact even when the sum does not fit in E (`IsAmicable` is false for a partner ≥ 2^64) |
 | `AmicablePairs(limit)` | `iter.Seq2` of the amicable pairs with both members < limit |
 | `Factors(n)` | `iter.Seq2[prime, exponent]`, ascending; fast for every 64-bit n |
