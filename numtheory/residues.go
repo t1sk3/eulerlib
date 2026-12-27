@@ -3,7 +3,6 @@ package numtheory
 import (
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/optional"
 )
 
 // distinct returns the distinct values of the sorted slice fs.
@@ -18,21 +17,21 @@ func distinct(fs []uint64) []uint64 {
 }
 
 // MultiplicativeOrder returns the multiplicative order of a modulo m: the
-// smallest k >= 1 with a^k ≡ 1 (mod m). It returns an empty Optional if no
-// such k exists, which is when a and m are not coprime, or m <= 0. The
+// smallest k >= 1 with a^k ≡ 1 (mod m). ok is false if no such k
+// exists, which is when a and m are not coprime, or m <= 0. The
 // order modulo 1 is 1.
 //
 // It factorizes φ(m) and strips prime factors from it, so it is fast for
 // every 64-bit modulus.
-func MultiplicativeOrder[E constraints.Integer](a, m E) optional.Optional[E] {
+func MultiplicativeOrder[E constraints.Integer](a, m E) (E, bool) {
 	if m <= 0 {
-		return optional.Empty[E]()
+		return 0, false
 	}
 	ord, ok := order64(mathx.Reduce(a, m), uint64(m))
 	if !ok {
-		return optional.Empty[E]()
+		return 0, false
 	}
-	return optional.Of(E(ord))
+	return E(ord), true
 }
 
 // order64 returns the order of a modulo m >= 1, for a in [0, m).
@@ -114,18 +113,18 @@ func Jacobi[E constraints.Integer](a, n E) int {
 
 // ModSqrt returns a square root of a modulo the prime p: the smaller of
 // the two x in [0, p) with x² ≡ a (mod p), found with the Tonelli–Shanks
-// algorithm. It returns an empty Optional if a is not a square modulo p.
+// algorithm. ok is false if a is not a square modulo p.
 // It panics if p is not prime.
-func ModSqrt[E constraints.Integer](a, p E) optional.Optional[E] {
+func ModSqrt[E constraints.Integer](a, p E) (E, bool) {
 	if p < 2 || !mathx.IsPrime(uint64(p)) {
 		panic("numtheory: ModSqrt needs a prime modulus")
 	}
 	x, m := mathx.Reduce(a, p), uint64(p)
 	if m == 2 || x == 0 {
-		return optional.Of(E(x))
+		return E(x), true
 	}
 	if mathx.PowMod(x, (m-1)/2, m) != 1 {
-		return optional.Empty[E]()
+		return 0, false
 	}
 	var r uint64
 	if m%4 == 3 {
@@ -161,7 +160,7 @@ func ModSqrt[E constraints.Integer](a, p E) optional.Optional[E] {
 			r = mathx.MulMod(r, b, m)
 		}
 	}
-	return optional.Of(E(min(r, m-r)))
+	return E(min(r, m-r)), true
 }
 
 // PrimitiveRoot returns the smallest primitive root modulo the prime p: the

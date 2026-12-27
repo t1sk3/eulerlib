@@ -10,7 +10,7 @@ import (
 func Example() {
 	fmt.Println(pythagoras.IsTriplet(3, 4, 5))
 	byC := func(a, b pythagoras.Triplet[int]) int { return cmp.Compare(a.C, b.C) }
-	fmt.Println(pythagoras.PrimitiveTriplets(30).Sorted(byC).ToSlice())
+	fmt.Println(pythagoras.PrimitiveTripletsStream(30).Sorted(byC).ToSlice())
 	// Output:
 	// true
 	// [{3 4 5} {5 12 13} {8 15 17} {7 24 25} {20 21 29}]
@@ -18,7 +18,7 @@ func Example() {
 
 // Project Euler #9: the product abc of the triplet with a + b + c = 1000.
 func ExampleTripletsWithPerimeterAtMost() {
-	t := pythagoras.TripletsWithPerimeterAtMost(1000).
+	t := pythagoras.TripletsWithPerimeterAtMostStream(1000).
 		Filter(func(t pythagoras.Triplet[int]) bool { return t.Perimeter() == 1000 }).
 		FindFirst().OrZero()
 	fmt.Println(t, t.A*t.B*t.C)

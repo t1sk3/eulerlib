@@ -5,7 +5,6 @@ import (
 	"math/bits"
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
-
 	"github.com/t1sk3/go-utils/core/constraints"
 	"github.com/t1sk3/go-utils/stream"
 )
@@ -124,8 +123,8 @@ func (s *Sieve[E]) All() iter.Seq[E] {
 	}
 }
 
-// Stream returns the primes <= Limit() as a Stream.
-func (s *Sieve[E]) Stream() stream.Stream[E] {
+// AllStream is All as a go-utils Stream.
+func (s *Sieve[E]) AllStream() stream.Stream[E] {
 	return stream.FromSeq(s.All())
 }
 

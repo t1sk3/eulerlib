@@ -10,6 +10,7 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
 	"github.com/t1sk3/eulerlib/v5/primes"
+	"github.com/t1sk3/go-utils/core/optional"
 	"github.com/t1sk3/go-utils/core/pair"
 	"github.com/t1sk3/go-utils/stream"
 )
@@ -96,20 +97,20 @@ func TestPredicates(t *testing.T) {
 }
 
 func TestAmicablePairs(t *testing.T) {
-	got := AmicablePairs(10_000).ToSlice()
+	got := AmicablePairsStream(10_000).ToSlice()
 	want := []pair.Pair[int, int]{pair.Of(220, 284), pair.Of(1184, 1210), pair.Of(2620, 2924), pair.Of(5020, 5564), pair.Of(6232, 6368)}
 	if !slices.Equal(got, want) {
-		t.Fatalf("AmicablePairs(10000) = %v", got)
+		t.Fatalf("AmicablePairsStream(10000) = %v", got)
 	}
 	// Both members must be below the limit.
-	if got := AmicablePairs(284).ToSlice(); len(got) != 0 {
-		t.Errorf("AmicablePairs(284) = %v, want none (284 is not < 284)", got)
+	if got := AmicablePairsStream(284).ToSlice(); len(got) != 0 {
+		t.Errorf("AmicablePairsStream(284) = %v, want none (284 is not < 284)", got)
 	}
-	if got := AmicablePairs(285).ToSlice(); !slices.Equal(got, want[:1]) {
-		t.Errorf("AmicablePairs(285) = %v", got)
+	if got := AmicablePairsStream(285).ToSlice(); !slices.Equal(got, want[:1]) {
+		t.Errorf("AmicablePairsStream(285) = %v", got)
 	}
-	testutil.Reusable(t, AmicablePairs(10_000), -1)
-	testutil.EarlyExit(t, AmicablePairs(10_000), 2)
+	testutil.Reusable(t, AmicablePairsStream(10_000), -1)
+	testutil.EarlyExit(t, AmicablePairsStream(10_000), 2)
 }
 
 func TestFactors(t *testing.T) {
@@ -182,7 +183,7 @@ func TestPrimeFactors(t *testing.T) {
 
 func TestFactorizeBig(t *testing.T) {
 	for n := int64(0); n <= 3000; n++ {
-		got := FactorizeBig(big.NewInt(n))
+		got := factorizeBig(big.NewInt(n))
 		want := Factorize(n)
 		if len(got) != len(want) {
 			t.Fatalf("FactorizeBig(%d) = %v, want %v", n, got, want)
@@ -196,7 +197,7 @@ func TestFactorizeBig(t *testing.T) {
 	// 2^10 * (2^89 - 1), a Mersenne prime cofactor far above 64 bits.
 	m89 := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 89), big.NewInt(1))
 	n := new(big.Int).Lsh(m89, 10)
-	got := FactorizeBig(n)
+	got := factorizeBig(n)
 	if len(got) != 2 || got[0].First.Int64() != 2 || got[0].Second != 10 || got[1].First.Cmp(m89) != 0 || got[1].Second != 1 {
 		t.Errorf("FactorizeBig(2^10 * M89) = %v", got)
 	}
@@ -233,13 +234,13 @@ func TestModInverse(t *testing.T) {
 		{3, 11, 4, true}, {10, 17, 12, true}, {6, 9, 0, false}, {1, 1, 0, true}, {3, 0, 0, false}, {3, -11, 4, true}, {-3, 11, 7, true},
 	}
 	for _, tc := range cases {
-		got, ok := ModInverse(tc.a, tc.m).Value()
+		got, ok := optional.OfOk(ModInverse(tc.a, tc.m)).Value()
 		if ok != tc.ok || (ok && got != tc.want) {
 			t.Errorf("ModInverse(%d, %d) = (%d, %v), want (%d, %v)", tc.a, tc.m, got, ok, tc.want, tc.ok)
 		}
 	}
 	// Optional.Map method form (go-utils v0.6).
-	if got := ModInverse(int64(3), 11).Map(func(x int64) int64 { return x * 3 % 11 }).OrZero(); got != 1 {
+	if got := optional.OfOk(ModInverse(int64(3), 11)).Map(func(x int64) int64 { return x * 3 % 11 }).OrZero(); got != 1 {
 		t.Errorf("ModInverse(3, 11).Map = %d", got)
 	}
 }
@@ -247,7 +248,7 @@ func TestModInverse(t *testing.T) {
 func TestCRT(t *testing.T) {
 	check := func(rs, ms []int64, wantX, wantM int64, wantOK bool) {
 		t.Helper()
-		res, ok := CRT(rs, ms).Value()
+		res, ok := crtPair(rs, ms).Value()
 		if ok != wantOK || (ok && (res.First != wantX || res.Second != wantM)) {
 			t.Errorf("CRT(%v, %v) = (%v, %v), want (%d, %d, %v)", rs, ms, res, ok, wantX, wantM, wantOK)
 		}
@@ -277,7 +278,7 @@ func TestCRT(t *testing.T) {
 				break
 			}
 		}
-		res, ok := CRT([]int64{r1, r2}, []int64{m1, m2}).Value()
+		res, ok := crtPair([]int64{r1, r2}, []int64{m1, m2}).Value()
 		if ok != found || (ok && (res.First != want || res.Second != l)) {
 			t.Fatalf("CRT([%d %d], [%d %d]) = %v %v, want %d %v", r1, r2, m1, m2, res, ok, want, found)
 		}
@@ -480,5 +481,25 @@ func TestLargeInputs(t *testing.T) {
 	}
 	if len(ds) != 6720 || CountDivisors(hc) != 6720 || SumDivisors(hc) != sum || !slices.IsSorted(ds) {
 		t.Errorf("highly composite: %d divisors, sum %d vs %d", len(ds), SumDivisors(hc), sum)
+	}
+}
+
+func TestFactorsBigSequence(t *testing.T) {
+	n := big.NewInt(2 * 2 * 3 * 5 * 7)
+	seq := FactorsBig(n)
+	first := factorizeBig(n)
+	for range 2 { // reusable, and safe to break out of at every position
+		for stop := 1; stop <= len(first); stop++ {
+			i := 0
+			for p, e := range seq {
+				if p.Cmp(first[i].First) != 0 || e != first[i].Second {
+					t.Fatalf("factor %d = (%v, %d), want %v", i, p, e, first[i])
+				}
+				p.SetInt64(0) // the caller may modify what it receives
+				if i++; i == stop {
+					break
+				}
+			}
+		}
 	}
 }

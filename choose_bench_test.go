@@ -84,7 +84,7 @@ func BenchmarkPrimesInWindowAt1e12(b *testing.B) {
 	})
 	b.Run("Between", func(b *testing.B) {
 		for b.Loop() {
-			sinkInt = primes.Between[int64](lo, lo+width).Count()
+			sinkInt = primes.BetweenStream[int64](lo, lo+width).Count()
 		}
 	})
 }

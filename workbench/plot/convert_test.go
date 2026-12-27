@@ -27,7 +27,7 @@ func TestConverters(t *testing.T) {
 	if got := Points3D(ws.All()); !slices.Equal(got, []Point3D[int]{{X: 1, Y: 2, Z: 3}}) {
 		t.Errorf("Points3D = %v", got)
 	}
-	if _, err := Scatter2D(Points2D(vs.All()), ""); err != nil {
-		t.Errorf("Scatter2D of converted points: %v", err)
+	if _, err := scatter2D(Points2D(vs.All())); err != nil {
+		t.Errorf("WriteScatter2D of converted points: %v", err)
 	}
 }

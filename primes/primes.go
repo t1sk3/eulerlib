@@ -1,22 +1,27 @@
-// Package primes provides primality testing, sieves and prime streams.
+// Package primes provides primality testing, sieves and prime iterators.
 //
 // IsPrime is a deterministic Miller–Rabin test, exact for every 64-bit
 // value. Sieve is a bitset sieve of Eratosthenes over a fixed range, and
-// All, From and Between are lazy streams backed by a segmented sieve, so
+// All, From and Between are lazy iterators backed by a segmented sieve, so
 // they need no upper bound up front:
 //
-//	primes.All[int]().Limit(10_001).FindLast()            // the 10,001st prime
-//	stream.Sum(primes.Between(2, 2_000_000))               // sum of primes up to 2e6
-//	primes.All[int]().Filter(digits.IsPalindrome[int])     // palindromic primes
+//	for p := range primes.All[int]() { ... } // 2, 3, 5, 7, ...
 //
-// Every stream in this package can be consumed any number of times, and
+// AllStream, FromStream and BetweenStream return the same primes as go-utils
+// Streams:
+//
+//	stream.Sum(primes.BetweenStream(2, 2_000_000))           // sum of primes up to 2e6
+//	primes.AllStream[int]().Filter(digits.IsPalindrome[int]) // palindromic primes
+//
+// Every sequence in this package can be ranged over any number of times, and
 // stops at the largest value of its element type instead of overflowing.
 package primes
 
 import (
+	"iter"
+
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/optional"
 	"github.com/t1sk3/go-utils/stream"
 )
 
@@ -53,14 +58,14 @@ func NextPrime[E constraints.Integer](n E) E {
 	panic("primes: NextPrime overflows the element type")
 }
 
-// PrevPrime returns the largest prime smaller than n, or an empty Optional
-// if there is none (n <= 2).
-func PrevPrime[E constraints.Integer](n E) optional.Optional[E] {
+// PrevPrime returns the largest prime smaller than n. ok is false if there
+// is none (n <= 2).
+func PrevPrime[E constraints.Integer](n E) (E, bool) {
 	if n <= 2 {
-		return optional.Empty[E]()
+		return 0, false
 	}
 	if n == 3 {
-		return optional.Of(E(2))
+		return E(2), true
 	}
 	c := uint64(n) - 1
 	if c%2 == 0 {
@@ -68,39 +73,53 @@ func PrevPrime[E constraints.Integer](n E) optional.Optional[E] {
 	}
 	for ; c >= 3; c -= 2 {
 		if isPrime64(c) {
-			return optional.Of(E(c))
+			return E(c), true
 		}
 	}
-	return optional.Of(E(2))
+	return E(2), true
 }
 
-// All returns every prime in ascending order: 2, 3, 5, 7, ... The stream is
-// infinite in practice (it ends at the largest prime that fits in E), so
-// bound it with Limit or TakeWhile before a terminal operation that reads
-// every element.
-func All[E constraints.Integer]() stream.Stream[E] {
+// All returns every prime in ascending order: 2, 3, 5, 7, ... The sequence
+// is endless in practice (it ends at the largest prime that fits in E), so
+// break out of the loop when you are done.
+func All[E constraints.Integer]() iter.Seq[E] {
 	return From(E(2))
+}
+
+// AllStream is All as a go-utils Stream.
+func AllStream[E constraints.Integer]() stream.Stream[E] {
+	return stream.FromSeq(All[E]())
 }
 
 // From returns every prime >= n in ascending order, ending at the largest
 // prime that fits in E.
-func From[E constraints.Integer](n E) stream.Stream[E] {
+func From[E constraints.Integer](n E) iter.Seq[E] {
 	return Between(n, mathx.MaxOf[E]())
 }
 
+// FromStream is From as a go-utils Stream.
+func FromStream[E constraints.Integer](n E) stream.Stream[E] {
+	return stream.FromSeq(From[E](n))
+}
+
 // Between returns every prime p with lo <= p <= hi, in ascending order.
-func Between[E constraints.Integer](lo, hi E) stream.Stream[E] {
+func Between[E constraints.Integer](lo, hi E) iter.Seq[E] {
 	if hi < 2 || lo > hi {
-		return stream.Empty[E]()
+		return func(func(E) bool) {}
 	}
 	l := uint64(0)
 	if lo > 0 {
 		l = uint64(lo)
 	}
 	h := uint64(hi)
-	return stream.FromSeq(func(yield func(E) bool) {
+	return func(yield func(E) bool) {
 		segmented(l, h, func(p uint64) bool { return yield(E(p)) })
-	})
+	}
+}
+
+// BetweenStream is Between as a go-utils Stream.
+func BetweenStream[E constraints.Integer](lo, hi E) stream.Stream[E] {
+	return stream.FromSeq(Between[E](lo, hi))
 }
 
 // UpTo returns every prime <= n, in ascending order.
@@ -122,18 +141,33 @@ func First[E constraints.Integer](n int) []E {
 	if n <= 0 {
 		return []E{}
 	}
-	return All[E]().Limit(n).ToSlice()
+	out := []E{}
+	for p := range All[E]() {
+		out = append(out, p)
+		if len(out) == n {
+			break
+		}
+	}
+	return out
 }
 
 // Count returns the number of primes p with lo <= p <= hi.
 func Count[E constraints.Integer](lo, hi E) int {
-	return Between(lo, hi).Count()
+	n := 0
+	for range Between(lo, hi) {
+		n++
+	}
+	return n
 }
 
 // Sum returns the sum of the primes p with lo <= p <= hi. Like ordinary Go
 // arithmetic, it overflows E silently if the sum does not fit.
 func Sum[E constraints.Integer](lo, hi E) E {
-	return stream.Sum(Between(lo, hi))
+	var sum E
+	for p := range Between(lo, hi) {
+		sum += p
+	}
+	return sum
 }
 
 // SmallestFactorSieve returns a table spf of length n+1 where spf[i] is the

@@ -43,7 +43,7 @@ func TestHex(t *testing.T) {
 	if h.Add(HexOf(1, 1)) != HexOf(3, -2) || h.Sub(HexOf(1, 1)) != HexOf(1, -4) || h.Scale(2) != HexOf(4, -6) {
 		t.Error("Add/Sub/Scale")
 	}
-	if h.String() != "Hex(2, -3)" || h.ToVec2() != v(2, -3) {
+	if h.String() != "Hex(2, -3)" || h.Vec2() != v(2, -3) {
 		t.Error("String/ToVec2")
 	}
 	m := map[Hex[int]]bool{h: true}
@@ -95,7 +95,7 @@ func TestDistanceNeighbors(t *testing.T) {
 func TestHexRing(t *testing.T) {
 	c := HexOf(2, -1)
 	for r := 0; r <= 5; r++ {
-		ring := HexRing(c, r).ToSlice()
+		ring := HexRingStream(c, r).ToSlice()
 		want := max(6*r, 1)
 		if len(ring) != want {
 			t.Fatalf("HexRing radius %d has %d hexes, want %d", r, len(ring), want)
@@ -111,11 +111,11 @@ func TestHexRing(t *testing.T) {
 			}
 		}
 	}
-	if HexRing(c, -1).Count() != 0 {
+	if HexRingStream(c, -1).Count() != 0 {
 		t.Error("negative radius")
 	}
-	testutil.Reusable(t, HexRing(c, 3), -1)
-	testutil.EarlyExit(t, HexRing(c, 3), 4)
+	testutil.Reusable(t, HexRingStream(c, 3), -1)
+	testutil.EarlyExit(t, HexRingStream(c, 3), 4)
 }
 
 func TestHexAreColinear(t *testing.T) {

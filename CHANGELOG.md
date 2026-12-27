@@ -4,12 +4,23 @@ All notable changes to eulerlib are documented here. This project follows [Seman
 
 ## Unreleased
 
-v5: the module path is `github.com/t1sk3/eulerlib/v5`. Function names and behaviour are unchanged; [docs/upgrading.md](docs/upgrading.md) says how to move.
+v5: the module path is `github.com/t1sk3/eulerlib/v5`, and the API follows Go conventions more closely: sequences are standard iterators and missing results are `(value, ok)`. [docs/upgrading.md](docs/upgrading.md) says how to move.
+
+### Added
+
+- A `...Stream` companion, returning a go-utils `stream.Stream`, for every function that generates a sequence: `primes.AllStream`, `FromStream`, `BetweenStream`, `combinatorics.PermutationsStream` and so on.
+- `roman.ErrSyntax`, which every error from `roman.Parse` wraps.
 
 ### Changed
 
+- **Breaking:** functions that returned a `stream.Stream` now return an `iter.Seq`, or an `iter.Seq2` for `numtheory.AmicablePairs` and `sequences.Farey`. The stream is available under the name with the suffix `Stream`.
+- **Breaking:** functions that returned an `optional.Optional` now return `(value, ok)`: `primes.PrevPrime`, `numtheory.ModInverse`, `ModSqrt`, `MultiplicativeOrder`, `CRT`, `Pell`, `SumOfTwoSquares` and `figurate.PolygonalIndex`. `CRT`, `Pell` and `SumOfTwoSquares` return their two values separately instead of as a `pair.Pair`.
+- **Breaking:** `sequences.LongestCollatz` returns `(start, length)` instead of a `pair.Pair`.
+- **Breaking:** `numtheory.FactorizeBig`, which returned a slice of pairs, is now `FactorsBig`, an `iter.Seq2` like `Factors`.
+- **Breaking:** `primes.Sieve.Stream` is now `AllStream`.
+- **Breaking:** `geometry.Hex.ToVec2` is now `Vec2`.
 - **Breaking:** the module path is `github.com/t1sk3/eulerlib/v5`.
-- **Breaking:** requires go-utils v0.9.0, which moved its types to new modules. Exported functions now use `optional.Optional`, `pair.Pair` and the constraints from `github.com/t1sk3/go-utils/core`, and `vector.Vec2` and `Vec3` from `github.com/t1sk3/go-utils/geometry`. `stream.Stream` keeps its import path. `Optional.Get` is gone in go-utils v0.9.0; use `OrZero`.
+- **Breaking:** requires go-utils v0.9.0, which moved its types to new modules. The API uses `pair.Pair` and the constraints from `github.com/t1sk3/go-utils/core`, and `vector.Vec2` and `Vec3` from `github.com/t1sk3/go-utils/geometry`. `stream.Stream` keeps its import path. `Optional.Get` is gone in go-utils v0.9.0; use `OrZero`.
 - `memo.MemoizeConcurrent` keeps its cache in a `sync.Map` instead of go-utils' `concurrent.Map`. Its behaviour is unchanged: `fn` runs without a lock held, and when several goroutines compute the same key, the first result stored wins. eulerlib no longer imports go-utils' `concurrent` package.
 
 ### Removed

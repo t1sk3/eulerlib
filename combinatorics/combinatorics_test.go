@@ -93,7 +93,7 @@ func TestPermutationCount(t *testing.T) {
 	if got := PermutationCount([]rune("MISSISSIPPI")); got != 34650 {
 		t.Errorf("PermutationCount(MISSISSIPPI) = %d", got)
 	}
-	if got := PermutationCount([]int{1, 1, 2, 2, 3}); got != LexPermutations([]int{1, 1, 2, 2, 3}).Count() {
+	if got := PermutationCount([]int{1, 1, 2, 2, 3}); got != LexPermutationsStream([]int{1, 1, 2, 2, 3}).Count() {
 		t.Errorf("PermutationCount disagrees with LexPermutations: %d", got)
 	}
 }
@@ -109,7 +109,7 @@ func key[E any](s []E) string { return fmt.Sprint(s) }
 func TestPermutations(t *testing.T) {
 	items := []int{1, 2, 3, 4, 5}
 	orig := slices.Clone(items)
-	all := Permutations(items).ToSlice()
+	all := PermutationsStream(items).ToSlice()
 	if len(all) != 120 {
 		t.Fatalf("Permutations of 5 gave %d", len(all))
 	}
@@ -132,25 +132,25 @@ func TestPermutations(t *testing.T) {
 		t.Errorf("first permutation = %v, want the input", all[0])
 	}
 	// The caller may modify yielded slices.
-	for p := range Permutations(items).All() {
+	for p := range PermutationsStream(items).All() {
 		p[0] = -1
 	}
-	if got := Permutations([]int{}).ToSlice(); len(got) != 1 || len(got[0]) != 0 {
-		t.Errorf("Permutations(empty) = %v", got)
+	if got := PermutationsStream([]int{}).ToSlice(); len(got) != 1 || len(got[0]) != 0 {
+		t.Errorf("PermutationsStream(empty) = %v", got)
 	}
-	testutil.Reusable(t, Permutations(items), -1)
-	testutil.EarlyExit(t, Permutations(items), 3)
+	testutil.Reusable(t, PermutationsStream(items), -1)
+	testutil.EarlyExit(t, PermutationsStream(items), 3)
 }
 
 func TestLexPermutations(t *testing.T) {
-	if got := key(LexPermutations([]int{1, 1, 2}).ToSlice()); got != "[[1 1 2] [1 2 1] [2 1 1]]" {
-		t.Errorf("LexPermutations([1 1 2]) = %s", got)
+	if got := key(LexPermutationsStream([]int{1, 1, 2}).ToSlice()); got != "[[1 1 2] [1 2 1] [2 1 1]]" {
+		t.Errorf("LexPermutationsStream([1 1 2]) = %s", got)
 	}
 	// Against sorting all permutations from Heap's algorithm.
 	items := []int{3, 1, 4, 1, 5, 9}
 	want := []string{}
 	seen := map[string]bool{}
-	heap := Permutations(items).ToSlice()
+	heap := PermutationsStream(items).ToSlice()
 	slices.SortFunc(heap, slices.Compare)
 	for _, p := range heap {
 		if k := key(p); !seen[k] {
@@ -158,22 +158,22 @@ func TestLexPermutations(t *testing.T) {
 			want = append(want, k)
 		}
 	}
-	got := LexPermutations(items).Map(key[int]).ToSlice()
+	got := LexPermutationsStream(items).Map(key[int]).ToSlice()
 	if !slices.Equal(got, want) {
 		t.Fatalf("LexPermutations disagrees with sorted Heap permutations: %d vs %d", len(got), len(want))
 	}
-	testutil.Reusable(t, LexPermutations(items), -1)
-	testutil.EarlyExit(t, LexPermutations(items), 3)
+	testutil.Reusable(t, LexPermutationsStream(items), -1)
+	testutil.EarlyExit(t, LexPermutationsStream(items), 3)
 }
 
 func TestNthPermutation(t *testing.T) {
 	for _, items := range [][]int{{0, 1, 2, 3, 4, 5}, {3, 1, 4, 1, 5, 9}, {2, 2, 2}, {}} {
-		all := LexPermutations(items).ToSlice()
+		all := LexPermutationsStream(items).ToSlice()
 		for k, want := range all {
 			if got := NthPermutation(items, k); !slices.Equal(got, want) {
 				t.Fatalf("NthPermutation(%v, %d) = %v, want %v", items, k, got, want)
 			}
-			if got := LexPermutations(items).Skip(k).FindFirst().OrZero(); !slices.Equal(got, want) {
+			if got := LexPermutationsStream(items).Skip(k).FindFirst().OrZero(); !slices.Equal(got, want) {
 				t.Fatalf("Skip(%d) mismatch", k)
 			}
 		}
@@ -187,70 +187,70 @@ func TestNthPermutation(t *testing.T) {
 }
 
 func TestCombinations(t *testing.T) {
-	if got := key(Combinations([]string{"a", "b", "c", "d"}, 2).ToSlice()); got != "[[a b] [a c] [a d] [b c] [b d] [c d]]" {
-		t.Errorf("Combinations(abcd, 2) = %s", got)
+	if got := key(CombinationsStream([]string{"a", "b", "c", "d"}, 2).ToSlice()); got != "[[a b] [a c] [a d] [b c] [b d] [c d]]" {
+		t.Errorf("CombinationsStream(abcd, 2) = %s", got)
 	}
 	items := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
 	for k := -1; k <= len(items)+1; k++ {
-		if got, want := int64(Combinations(items, k).Count()), Binomial(len(items), k).Int64(); got != want {
-			t.Fatalf("Combinations(10, %d).Count() = %d, want %d", k, got, want)
+		if got, want := int64(CombinationsStream(items, k).Count()), Binomial(len(items), k).Int64(); got != want {
+			t.Fatalf("CombinationsStream(10, %d).Count() = %d, want %d", k, got, want)
 		}
 	}
-	if got := Combinations(items, 0).ToSlice(); len(got) != 1 || len(got[0]) != 0 {
-		t.Errorf("Combinations(k=0) = %v", got)
+	if got := CombinationsStream(items, 0).ToSlice(); len(got) != 1 || len(got[0]) != 0 {
+		t.Errorf("CombinationsStream(k=0) = %v", got)
 	}
 	// 70 elements: the v3 bitmask version broke at 64.
 	big := make([]int, 70)
 	for i := range big {
 		big[i] = i
 	}
-	if got := Combinations(big, 2).Count(); got != 70*69/2 {
-		t.Errorf("Combinations(70, 2).Count() = %d", got)
+	if got := CombinationsStream(big, 2).Count(); got != 70*69/2 {
+		t.Errorf("CombinationsStream(70, 2).Count() = %d", got)
 	}
-	last := Combinations(big, 2).FindLast().OrZero()
+	last := CombinationsStream(big, 2).FindLast().OrZero()
 	if !slices.Equal(last, []int{68, 69}) {
 		t.Errorf("last combination = %v", last)
 	}
-	testutil.Reusable(t, Combinations(items, 3), -1)
-	testutil.EarlyExit(t, Combinations(items, 3), 3)
+	testutil.Reusable(t, CombinationsStream(items, 3), -1)
+	testutil.EarlyExit(t, CombinationsStream(items, 3), 3)
 }
 
 func TestSubsets(t *testing.T) {
-	if got := key(Subsets([]int{1, 2, 3}).ToSlice()); got != "[[] [1] [2] [3] [1 2] [1 3] [2 3] [1 2 3]]" {
-		t.Errorf("Subsets([1 2 3]) = %s", got)
+	if got := key(SubsetsStream([]int{1, 2, 3}).ToSlice()); got != "[[] [1] [2] [3] [1 2] [1 3] [2 3] [1 2 3]]" {
+		t.Errorf("SubsetsStream([1 2 3]) = %s", got)
 	}
-	if got := Subsets(make([]int, 12)).Count(); got != 4096 {
+	if got := SubsetsStream(make([]int, 12)).Count(); got != 4096 {
 		t.Errorf("Subsets of 12 = %d", got)
 	}
 	// Works past 64 elements (only the first few are taken).
-	if got := Subsets(make([]int, 100)).Limit(5).Count(); got != 5 {
+	if got := SubsetsStream(make([]int, 100)).Limit(5).Count(); got != 5 {
 		t.Errorf("Subsets of 100 Limit(5) = %d", got)
 	}
-	testutil.Reusable(t, Subsets([]int{1, 2, 3, 4}), -1)
-	testutil.EarlyExit(t, Subsets([]int{1, 2, 3, 4}), 3)
+	testutil.Reusable(t, SubsetsStream([]int{1, 2, 3, 4}), -1)
+	testutil.EarlyExit(t, SubsetsStream([]int{1, 2, 3, 4}), 3)
 }
 
 func TestCartesianProduct(t *testing.T) {
-	if got := key(CartesianProduct([]int{1, 2}, []int{3, 4, 5}).ToSlice()); got != "[[1 3] [1 4] [1 5] [2 3] [2 4] [2 5]]" {
+	if got := key(CartesianProductStream([]int{1, 2}, []int{3, 4, 5}).ToSlice()); got != "[[1 3] [1 4] [1 5] [2 3] [2 4] [2 5]]" {
 		t.Errorf("CartesianProduct = %s", got)
 	}
-	if got := CartesianProduct[int]().ToSlice(); len(got) != 1 || len(got[0]) != 0 {
-		t.Errorf("CartesianProduct() = %v", got)
+	if got := CartesianProductStream[int]().ToSlice(); len(got) != 1 || len(got[0]) != 0 {
+		t.Errorf("CartesianProductStream() = %v", got)
 	}
-	if got := CartesianProduct([]int{1}, []int{}).Count(); got != 0 {
+	if got := CartesianProductStream([]int{1}, []int{}).Count(); got != 0 {
 		t.Errorf("CartesianProduct with an empty set = %d", got)
 	}
 	d := []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
-	if got := CartesianProduct(d, d, d).Count(); got != 1000 {
+	if got := CartesianProductStream(d, d, d).Count(); got != 1000 {
 		t.Errorf("10^3 = %d", got)
 	}
-	testutil.Reusable(t, CartesianProduct(d, d), -1)
-	testutil.EarlyExit(t, CartesianProduct(d, d), 3)
+	testutil.Reusable(t, CartesianProductStream(d, d), -1)
+	testutil.EarlyExit(t, CartesianProductStream(d, d), 3)
 }
 
 func TestInputNotModified(t *testing.T) {
 	items := []int{5, 3, 1}
-	for _, s := range []stream.Stream[[]int]{Permutations(items), LexPermutations(items), Combinations(items, 2), Subsets(items), CartesianProduct(items, items)} {
+	for _, s := range []stream.Stream[[]int]{PermutationsStream(items), LexPermutationsStream(items), CombinationsStream(items, 2), SubsetsStream(items), CartesianProductStream(items, items)} {
 		for p := range s.All() {
 			for i := range p {
 				p[i] = 0
@@ -276,7 +276,7 @@ func BenchmarkPermutations10(b *testing.B) {
 	items := []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
 	for b.Loop() {
 		n := 0
-		for range Permutations(items).All() {
+		for range PermutationsStream(items).All() {
 			n++
 		}
 	}

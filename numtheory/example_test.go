@@ -7,7 +7,6 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/numtheory"
 	"github.com/t1sk3/eulerlib/v5/primes"
-	"github.com/t1sk3/go-utils/core/pair"
 	"github.com/t1sk3/go-utils/stream"
 )
 
@@ -19,13 +18,14 @@ func Example() {
 	}
 	fmt.Println()
 	fmt.Println(numtheory.PowMod(int64(2), 1_000_000, 1_000_000_007))
-	fmt.Println(numtheory.ModInverse(int64(3), 11).OrZero())
+	inv, ok := numtheory.ModInverse(int64(3), 11)
+	fmt.Println(inv, ok)
 	// Output:
 	// [1 2 4 7 14 28] 28
 	// map[2:3 3:2 5:1]
 	// 71^1;839^1;1471^1;6857^1;
 	// 235042059
-	// 4
+	// 4 true
 }
 
 // Project Euler #1: the sum of all multiples of 3 or 5 below 1000.
@@ -42,9 +42,10 @@ func ExampleLcmOf() {
 
 // Project Euler #21: the sum of all amicable numbers under 10000.
 func ExampleAmicablePairs() {
-	sum := numtheory.AmicablePairs(10_000).Fold(0, func(acc int, p pairOfInts) int {
-		return acc + p.First + p.Second
-	})
+	sum := 0
+	for a, b := range numtheory.AmicablePairs(10_000) {
+		sum += a + b
+	}
 	fmt.Println(sum)
 	// Output: 31626
 }
@@ -55,8 +56,6 @@ func ExampleFactors() {
 	fmt.Println(keys, m[2])
 	// Output: [2 3 5] 3
 }
-
-type pairOfInts = pair.Pair[int, int]
 
 // FactorsSPF needs a smallest-prime-factor table that reaches n. Build it
 // once with primes.SmallestFactorSieve and reuse it for every n.
@@ -91,14 +90,14 @@ func ExampleConvergents() {
 	// 41/29
 }
 
-// x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7). The result pairs the
-// solution with the combined modulus, and is empty if there is no
-// solution.
+// x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7). CRT returns the solution
+// and the combined modulus; ok is false if there is no solution.
 func ExampleCRT() {
-	if sol, ok := numtheory.CRT([]int{2, 3, 2}, []int{3, 5, 7}).Value(); ok {
-		fmt.Println(sol.First, "mod", sol.Second)
+	if x, m, ok := numtheory.CRT([]int{2, 3, 2}, []int{3, 5, 7}); ok {
+		fmt.Println(x, "mod", m)
 	}
-	fmt.Println(numtheory.CRT([]int{0, 1}, []int{2, 4}).IsPresent()) // x even and x odd
+	_, _, ok := numtheory.CRT([]int{0, 1}, []int{2, 4}) // x even and x odd
+	fmt.Println(ok)
 	// Output:
 	// 23 mod 105
 	// false

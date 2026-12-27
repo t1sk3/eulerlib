@@ -1,7 +1,7 @@
 package plot
 
 import (
-	"bytes"
+	"io"
 
 	"github.com/go-echarts/go-echarts/v2/charts"
 	eopts "github.com/go-echarts/go-echarts/v2/opts"
@@ -9,10 +9,9 @@ import (
 	"github.com/t1sk3/go-utils/core/constraints"
 )
 
-// Scatter2D renders points as an interactive HTML scatter plot — built
-// with Apache ECharts — and returns the generated HTML document. If path
-// is non-empty, the document is also written to that file; open it in any
-// browser to hover a point for its coordinates and label, drag the bottom
+// WriteScatter2D renders points as an interactive HTML scatter plot,
+// built with Apache ECharts, and writes the HTML document to w. Open
+// it in a browser to hover a point for its coordinates and label, drag the bottom
 // slider (or scroll) to zoom, and pan around.
 //
 // Each point may carry an optional Label, drawn as a caption next to its
@@ -25,8 +24,8 @@ import (
 //	    {X: 2, Y: 4},
 //	    {X: 3, Y: 9, Label: "C"},
 //	}
-//	html, err := plot.Scatter2D(pts, "points.html", plot.WithTitle("y = x^2"))
-func Scatter2D[E constraints.Number](points []Point2D[E], path string, opts ...Option) (string, error) {
+//	err := plot.WriteScatter2D(w, pts, plot.WithTitle("y = x^2"))
+func WriteScatter2D[E constraints.Number](w io.Writer, points []Point2D[E], opts ...Option) error {
 	cfg := newConfig(opts...)
 
 	data := make([]eopts.ScatterData, len(points))
@@ -74,13 +73,13 @@ func Scatter2D[E constraints.Number](points []Point2D[E], path string, opts ...O
 	}
 	chart.AddSeries("points", data, seriesOpts...)
 
-	var buf bytes.Buffer
-	if err := chart.Render(&buf); err != nil {
-		return "", err
-	}
-	html := unguard(buf.String())
-	if err := writeFile(path, html); err != nil {
-		return "", err
-	}
-	return html, nil
+	return render(w, chart.Render)
+}
+
+// SaveScatter2D is WriteScatter2D into the file at path, which it creates or
+// truncates. The file is left untouched if rendering fails.
+func SaveScatter2D[E constraints.Number](path string, points []Point2D[E], opts ...Option) error {
+	return saveFile(path, func(w io.Writer) error {
+		return WriteScatter2D(w, points, opts...)
+	})
 }

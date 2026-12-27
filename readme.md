@@ -1,6 +1,6 @@
 # eulerlib
 
-eulerlib is a Go library of number theory and combinatorics: primes and sieves, factorization, divisors, modular arithmetic, digits, figurate numbers, continued fractions, and lazy streams of permutations, combinations and partitions. It is written for people solving [Project Euler](https://projecteuler.net/) problems in Go; most of it is general integer arithmetic that works outside Project Euler too. Functions are generic over Go's integer types.
+eulerlib is a Go library of number theory and combinatorics: primes and sieves, factorization, divisors, modular arithmetic, digits, figurate numbers, continued fractions, and lazy iterators over permutations, combinations and partitions. It is written for people solving [Project Euler](https://projecteuler.net/) problems in Go; most of it is general integer arithmetic that works outside Project Euler too. Functions are generic over Go's integer types.
 
 ```
 go get github.com/t1sk3/eulerlib/v5
@@ -14,7 +14,7 @@ It requires Go 1.27 or later.
 fmt.Println(primes.IsPrime(uint64(18446744073709551557))) // the largest 64-bit prime
 fmt.Println(numtheory.Factorize(int64(360)))
 fmt.Println(primes.Pi(int64(10_000_000_000))) // primes below 10^10, without enumerating them
-fmt.Println(primes.All[int]().Filter(digits.IsPalindrome[int]).Limit(8).ToSlice())
+fmt.Println(primes.AllStream[int]().Filter(digits.IsPalindrome[int]).Limit(8).ToSlice())
 // Output:
 // true
 // map[2:3 3:2 5:1]
@@ -28,14 +28,14 @@ The imports are `github.com/t1sk3/eulerlib/v5/{digits,numtheory,primes}`. Every 
 
 | Package | Covers |
 |---|---|
-| [`primes`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/primes) | Primality (deterministic Miller–Rabin), bitset sieve, segmented-sieve prime streams, smallest-factor table, prime counting and summing without enumeration |
+| [`primes`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/primes) | Primality (deterministic Miller–Rabin), bitset sieve, segmented-sieve prime iterators, smallest-factor table, prime counting and summing without enumeration |
 | [`numtheory`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/numtheory) | Divisors and divisor sums, factorization (Pollard's rho), gcd/lcm, modular arithmetic, powers and roots, totient/Möbius, multiplicative order, modular square roots, continued fractions, Pell's equation, predicate builders, collectors |
 | [`combinatorics`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/combinatorics) | Factorials, binomials (also mod p), Catalan/Stirling/Bell numbers, partitions, coin-change counts, lazy permutations, combinations, subsets and Cartesian products |
 | [`digits`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/digits) | Digit slices and sums, reversal, rotations, digit permutations, palindromes, pandigital checks, concatenation, base conversion |
-| [`fibonacci`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/fibonacci) | Fibonacci streams and n-th terms, including `big.Int` by fast doubling |
-| [`figurate`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/figurate) | Triangular, square, pentagonal, hexagonal and s-gonal numbers, exact tests, streams |
+| [`fibonacci`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/fibonacci) | Fibonacci iterators and n-th terms, including `big.Int` by fast doubling |
+| [`figurate`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/figurate) | Triangular, square, pentagonal, hexagonal and s-gonal numbers, exact tests, iterators |
 | [`sequences`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/sequences) | Collatz sequences, Farey sequences, happy numbers, digit chains, linear recurrences mod m |
-| [`pythagoras`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/pythagoras) | Pythagorean triplets and triplet streams by Euclid's formula |
+| [`pythagoras`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/pythagoras) | Pythagorean triplets and triplet iterators by Euclid's formula |
 | [`paths`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/paths) | Best path sums through triangles and grids |
 | [`roman`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/roman) | Roman numerals |
 | [`geometry`](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5/geometry) | Colinearity and quadrants of 2D points, axial hex-grid coordinates |
@@ -45,22 +45,38 @@ The imports are `github.com/t1sk3/eulerlib/v5/{digits,numtheory,primes}`. Every 
 
 Tools for working on a problem, such as progress bars, a stopwatch and scatter plots of intermediate results, are in the separate [workbench](workbench/README.md) module, `github.com/t1sk3/eulerlib/workbench/v2`. eulerlib does not depend on it.
 
-## Working with streams
+## Iterators and streams
 
-Open-ended sequences are [go-utils](https://pkg.go.dev/github.com/t1sk3/go-utils/stream) `stream.Stream[E]` values. A stream is lazy, starts over each time it is consumed, and stops at the largest value of its element type instead of overflowing. Bound it with `Limit` or `TakeWhile`:
-
-```go
-fmt.Println(primes.All[int]().TakeWhile(stream.LessThan(30)).ToSlice())
-fmt.Println(fibonacci.All[uint8]().FindLast().OrZero()) // the largest that fits
-```
-
-Results with a key and a value, such as a factorization, are `iter.Seq2`s. You can range over them or collect them into a map:
+Sequences are returned as standard library iterators, `iter.Seq[E]`, or `iter.Seq2` where each element has two parts, so you can `range` over them and use them with `slices` and `maps`. They are lazy, start over each time you range over them, and stop at the largest value of their element type instead of overflowing:
 
 ```go
+for p := range primes.All[int]() {
+	if p > 7 {
+		break
+	}
+	fmt.Println(p)
+}
 for p, e := range numtheory.Factors(360) {
 	fmt.Println(p, e) // prime, exponent
 }
 fmt.Println(maps.Collect(numtheory.Factors(360)))
+```
+
+Each function that generates a sequence has a companion with the suffix `Stream` that returns a [go-utils](https://pkg.go.dev/github.com/t1sk3/go-utils/stream) `stream.Stream`, for when you want `Filter`, `Map`, `Limit` and the rest:
+
+```go
+fmt.Println(primes.AllStream[int]().TakeWhile(stream.LessThan(30)).ToSlice())
+fmt.Println(fibonacci.AllStream[uint8]().FindLast().OrZero()) // the largest that fits
+```
+
+The `Stream` variants of `AmicablePairs` and `Farey` yield `pair.Pair` values.
+
+Functions that may have no result return `(value, ok)`, as a map lookup does. `optional.OfOk` turns that into a go-utils `Optional`:
+
+```go
+inv, ok := numtheory.ModInverse(3, 11)
+fmt.Println(inv, ok)
+fmt.Println(optional.OfOk(primes.PrevPrime(2)).OrElse(-1))
 ```
 
 Common reductions are collectors, and predicates are plain `func(E) bool` values, so they also work with `slices.IndexFunc` and similar functions:
@@ -73,7 +89,7 @@ fmt.Println(stream.Sum(stream.Range(1, 10).Filter(numtheory.DivisibleByAny(3, 5)
 Enumerations such as `Permutations` never modify their input. They yield a new slice per element, which you may keep, and they compute only as far as you read:
 
 ```go
-for p := range combinatorics.Permutations([]int{1, 2, 3}).All() {
+for p := range combinatorics.Permutations([]int{1, 2, 3}) {
 	if p[0] == 3 {
 		fmt.Println(p)
 		break // nothing past this permutation is computed
@@ -88,7 +104,7 @@ for p := range combinatorics.Permutations([]int{1, 2, 3}).All() {
 What a function does with values near the limits of its type depends on what it returns.
 
 **Exact for every value of the type.**
-- **Predicates and `Optional` results.** `primes.IsPrime`, `numtheory.IsSquare`, the `figurate.Is*` tests, `IsAbundant`, `IsDeficient`, `IsPerfect`, `IsAmicable`, `pythagoras.IsTriplet`, `geometry.AreColinear`, `ModInverse`, `CRT`, `MultiplicativeOrder` and `ModSqrt` never give a wrong answer because an intermediate value overflowed. They use 128-bit arithmetic, or math/big where needed.
+- **Predicates and `(value, ok)` results.** `primes.IsPrime`, `numtheory.IsSquare`, the `figurate.Is*` tests, `IsAbundant`, `IsDeficient`, `IsPerfect`, `IsAmicable`, `pythagoras.IsTriplet`, `geometry.AreColinear`, `ModInverse`, `CRT`, `MultiplicativeOrder` and `ModSqrt` never give a wrong answer because an intermediate value overflowed. They use 128-bit arithmetic, or math/big where needed.
 - **Factorization.** `Factors`, `Factorize`, `Divisors`, `CountDivisors` and `Totient` are fast for every 64-bit value.
 - **Modular arithmetic and roots.** `MulMod` and `PowMod` are exact for any modulus that fits in the type, and so are `Isqrt` and `Iroot`.
 - **Prime counts.** `primes.Pi`, and `primes.SumUpTo`, which returns a `*big.Int`.
@@ -99,7 +115,7 @@ There are two documented exceptions. `IsAmicable` reports false when the partner
 
 **Panics.** Programmer errors panic, and each doc comment lists its panics. Examples are a zero or negative modulus, a negative exponent, a base out of range, a negative sieve limit, and a non-prime modulus for `ModSqrt`. A few functions also panic where wrapping would return a wrong value with no way to tell: `primes.NextPrime`, `primes.Nth` and `fibonacci.Nth` when the result does not fit in the type, `sequences.Collatz` when the next term would overflow, and `combinatorics.PermutationCount` beyond `int`.
 
-**Streams stop** at the largest value of their element type instead of overflowing: `primes.All`, `fibonacci.All`, the `figurate` streams.
+**Sequences stop** at the largest value of their element type instead of overflowing: `primes.All`, `fibonacci.All`, the `figurate` sequences.
 
 ## Choosing the right function
 
@@ -122,10 +138,10 @@ eulerlib follows [semantic versioning](https://semver.org/). Within v5, exported
 
 **Why it is already at v5.** eulerlib's early releases were tagged before the project followed the rules Go modules use for versions. Some v1 tags were not complete version numbers. Two v2 tags had the wrong module path, and the v2 patch releases were tagged out of order. v3 and v4 came 11 days apart while the API settled. v5 follows go-utils v0.9.0, which moved the types eulerlib's API uses to new import paths, and drops the deprecated workbench wrappers. The major version number is therefore higher than the amount of change behind it. Every release follows the checklist in [CONTRIBUTING.md](CONTRIBUTING.md), and CI rejects incompatible API changes. [CHANGELOG.md](CHANGELOG.md#before-v300) has the details.
 
-The public API uses types from [go-utils](https://github.com/t1sk3/go-utils): `stream.Stream` from `github.com/t1sk3/go-utils/stream`, `optional.Optional`, `pair.Pair` and the type constraints from `github.com/t1sk3/go-utils/core`, and `vector.Vec2`/`Vec3` from `github.com/t1sk3/go-utils/geometry`. go-utils is at v0, and under semantic versioning a v0 module may change incompatibly in any release. What that means for you:
+The public API uses types from [go-utils](https://github.com/t1sk3/go-utils): `stream.Stream` (returned by the `...Stream` functions) from `github.com/t1sk3/go-utils/stream`, `pair.Pair` and the type constraints from `github.com/t1sk3/go-utils/core`, and `vector.Vec2`/`Vec3` from `github.com/t1sk3/go-utils/geometry`. go-utils is at v0, and under semantic versioning a v0 module may change incompatibly in any release. What that means for you:
 
 - eulerlib requires go-utils v0.9.0, core v0.1.0 and geometry v0.1.0. If your module requires a newer go-utils, Go uses that version for eulerlib too. If that release changed something eulerlib uses, eulerlib stops compiling until eulerlib is updated.
-- The methods you call on a returned `Stream` or `Optional` belong to go-utils. When eulerlib moves to a newer go-utils, those methods can change even though eulerlib's own signatures stay the same. This happened in v3.1.0, where go-utils v0.6 turned `stream.Map` and similar functions into methods. The changelog lists every go-utils upgrade.
+- The methods you call on a returned `Stream` belong to go-utils. When eulerlib moves to a newer go-utils, those methods can change even though eulerlib's own signatures stay the same. This happened in v3.1.0, where go-utils v0.6 turned `stream.Map` and similar functions into methods. The changelog lists every go-utils upgrade.
 
 These go-utils modules are eulerlib's only dependencies.
 
@@ -136,7 +152,7 @@ Some functions do most of the work of a specific Project Euler problem, and thei
 ## More documentation
 
 - [docs/reference.md](docs/reference.md): every function, by package
-- [docs/upgrading.md](docs/upgrading.md): upgrading from v3
+- [docs/upgrading.md](docs/upgrading.md): upgrading from v4 and v3
 - [docs/performance.md](docs/performance.md): benchmarks
 - [CHANGELOG.md](CHANGELOG.md)
 - [CONTRIBUTING.md](CONTRIBUTING.md)

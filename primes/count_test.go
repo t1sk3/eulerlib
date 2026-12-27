@@ -35,7 +35,7 @@ func TestPiAndSumUpTo(t *testing.T) {
 		t.Errorf("SumUpTo(2e6) = %s (Euler #10)", got)
 	}
 	const n = 30_000_000
-	want := new(big.Int).SetUint64(stream.Sum(Between[uint64](2, n)))
+	want := new(big.Int).SetUint64(stream.Sum(BetweenStream[uint64](2, n)))
 	if got := SumUpTo(n); got.Cmp(want) != 0 {
 		t.Errorf("SumUpTo(%d) = %s, want %s", n, got, want)
 	}
@@ -106,7 +106,7 @@ func TestIsPrimeBig(t *testing.T) {
 
 func TestCircularAndTruncatable(t *testing.T) {
 	// Euler #35: 55 circular primes below one million.
-	if got := Between(2, 999_999).Filter(IsCircular[int]).Count(); got != 55 {
+	if got := BetweenStream(2, 999_999).Filter(IsCircular[int]).Count(); got != 55 {
 		t.Errorf("Euler #35 = %d, want 55", got)
 	}
 	if !IsCircular(197) || IsCircular(19) || IsCircular(101) || IsCircular(1) || IsCircular(-7) {
@@ -114,7 +114,7 @@ func TestCircularAndTruncatable(t *testing.T) {
 	}
 	// Euler #37: the eleven truncatable primes above 7 sum to 748317.
 	n, sum := 0, 0
-	for p := range Between(10, 1_000_000).Filter(IsTruncatable[int]).All() {
+	for p := range BetweenStream(10, 1_000_000).Filter(IsTruncatable[int]).All() {
 		n++
 		sum += p
 	}

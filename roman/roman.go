@@ -3,6 +3,7 @@
 package roman
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 )
@@ -57,27 +58,31 @@ func value(c byte) int {
 	return 0
 }
 
+// ErrSyntax is wrapped by every error that Parse returns, so callers can
+// test for it with errors.Is.
+var ErrSyntax = errors.New("roman: invalid numeral")
+
 // Parse returns the value of the Roman numeral s. It reads the minimal
 // form and also the longer, valid-but-wasteful spellings of Project Euler
 // #89, such as "IIII" for 4 or "VIIII" for 9: symbols are added up from
 // left to right, except that a symbol standing directly before a larger
 // one is subtracted from it. Upper case only.
 //
-// It returns an error if s is empty, contains another character, or is
+// It returns an error wrapping ErrSyntax if s is empty, contains another character, or is
 // out of order: only the six standard subtractive pairs (IV, IX, XL, XC,
 // CD, CM) are accepted, the values must not increase otherwise, and what
 // follows a pair must be smaller than the symbol it subtracted (so "IXI"
 // and "XLX" are errors). It does not limit how often a symbol repeats.
 func Parse(s string) (int, error) {
 	if s == "" {
-		return 0, fmt.Errorf("roman: empty numeral")
+		return 0, fmt.Errorf("%w: empty string", ErrSyntax)
 	}
 	total := 0
 	limit := 1000 // the largest value the next symbol or pair may have
 	for i := 0; i < len(s); i++ {
 		v := value(s[i])
 		if v == 0 {
-			return 0, fmt.Errorf("roman: invalid character %q in %q", s[i], s)
+			return 0, fmt.Errorf("%w: invalid character %q in %q", ErrSyntax, s[i], s)
 		}
 		next := v // the limit for whatever follows
 		if i+1 < len(s) {
@@ -85,7 +90,7 @@ func Parse(s string) (int, error) {
 				// Only I, X and C subtract, and only from the next two
 				// symbols up.
 				if (v != 1 && v != 10 && v != 100) || (big != 5*v && big != 10*v) {
-					return 0, fmt.Errorf("roman: invalid subtractive pair %q in %q", s[i:i+2], s)
+					return 0, fmt.Errorf("%w: invalid subtractive pair %q in %q", ErrSyntax, s[i:i+2], s)
 				}
 				next = v - 1
 				v = big - v
@@ -93,7 +98,7 @@ func Parse(s string) (int, error) {
 			}
 		}
 		if v > limit {
-			return 0, fmt.Errorf("roman: symbols out of order at position %d in %q", i, s)
+			return 0, fmt.Errorf("%w: symbols out of order at position %d in %q", ErrSyntax, i, s)
 		}
 		total += v
 		limit = next

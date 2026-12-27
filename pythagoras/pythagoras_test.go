@@ -46,21 +46,21 @@ func bruteTriplets(maxC int, primitive bool) map[Triplet[int]]bool {
 
 func TestPrimitiveTriplets(t *testing.T) {
 	want := bruteTriplets(100, true)
-	got := PrimitiveTriplets(100).ToSlice()
+	got := PrimitiveTripletsStream(100).ToSlice()
 	if len(want) != 16 {
 		t.Fatalf("brute force found %d primitive triplets with c <= 100, the plan says 16", len(want))
 	}
 	if len(got) != len(want) {
-		t.Fatalf("PrimitiveTriplets(100) has %d, want %d", len(got), len(want))
+		t.Fatalf("PrimitiveTripletsStream(100) has %d, want %d", len(got), len(want))
 	}
 	for _, tr := range got {
 		if !want[tr] || !IsTriplet(tr.A, tr.B, tr.C) || tr.A >= tr.B {
 			t.Errorf("unexpected triplet %v", tr)
 		}
 	}
-	testutil.Reusable(t, PrimitiveTriplets(1000), -1)
-	testutil.EarlyExit(t, PrimitiveTriplets(1000), 3)
-	if PrimitiveTriplets(4).Count() != 0 || PrimitiveTriplets(5).Count() != 1 {
+	testutil.Reusable(t, PrimitiveTripletsStream(1000), -1)
+	testutil.EarlyExit(t, PrimitiveTripletsStream(1000), 3)
+	if PrimitiveTripletsStream(4).Count() != 0 || PrimitiveTripletsStream(5).Count() != 1 {
 		t.Error("small bounds")
 	}
 }
@@ -73,7 +73,7 @@ func TestTripletsWithPerimeterAtMost(t *testing.T) {
 			want[tr] = true
 		}
 	}
-	got := TripletsWithPerimeterAtMost(p).ToSlice()
+	got := TripletsWithPerimeterAtMostStream(p).ToSlice()
 	seen := map[Triplet[int]]bool{}
 	for _, tr := range got {
 		if seen[tr] {
@@ -87,13 +87,13 @@ func TestTripletsWithPerimeterAtMost(t *testing.T) {
 	if len(seen) != len(want) {
 		t.Fatalf("got %d triplets, want %d", len(seen), len(want))
 	}
-	testutil.Reusable(t, TripletsWithPerimeterAtMost(1000), -1)
-	testutil.EarlyExit(t, TripletsWithPerimeterAtMost(1000), 3)
+	testutil.Reusable(t, TripletsWithPerimeterAtMostStream(1000), -1)
+	testutil.EarlyExit(t, TripletsWithPerimeterAtMostStream(1000), 3)
 }
 
 func TestEuler39(t *testing.T) {
 	// The perimeter p <= 1000 with the most right-triangle solutions.
-	counts := TripletsWithPerimeterAtMost(1000).CountBy(Triplet[int].Perimeter)
+	counts := TripletsWithPerimeterAtMostStream(1000).CountBy(Triplet[int].Perimeter)
 	best := 0
 	for per, c := range counts {
 		if c > counts[best] || (c == counts[best] && per < best) {

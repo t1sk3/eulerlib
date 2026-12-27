@@ -105,7 +105,12 @@ func Spinner(opts ...Option) iter.Seq[int] {
 	}
 }
 
-// Seq ranges over seq, drawing a progress bar that expects total elements.
+// Seq ranges over seq, drawing a progress bar that expects total elements:
+//
+//	for p := range progress.Seq(primes.Between(2, 2_000_000), 148_933) {
+//		...
+//	}
+//
 // With total < 0 it draws a spinner instead, for sequences of unknown
 // length. The last frame shows the number of elements actually used: less
 // than total if the loop ends early or seq is shorter than total.
@@ -174,7 +179,7 @@ func finish(bar *progressbar.ProgressBar, count, total int) {
 // pulled through it; see Seq. The bar is drawn each time the returned
 // stream is consumed:
 //
-//	sum := stream.Sum(progress.Stream(primes.Between(2, 2_000_000), 148_933))
+//	sum := stream.Sum(progress.Stream(primes.BetweenStream(2, 2_000_000), 148_933))
 func Stream[T any](s stream.Stream[T], total int, opts ...Option) stream.Stream[T] {
 	return stream.FromSeq(Seq(s.All(), total, opts...))
 }

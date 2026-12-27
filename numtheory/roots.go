@@ -6,8 +6,6 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/optional"
-	"github.com/t1sk3/go-utils/core/pair"
 )
 
 // powLE reports whether b^k <= n, without overflowing.
@@ -87,22 +85,22 @@ func powOrZero(b uint64, k int) uint64 {
 	return r
 }
 
-// SumOfTwoSquares returns a pair (a, b) with 0 <= a <= b and a² + b² = n,
-// the one with the smallest a, or an empty Optional if n is not a sum of
-// two squares (or is negative). It tries every a up to sqrt(n/2), so it
+// SumOfTwoSquares returns a and b with 0 <= a <= b and a² + b² = n, the
+// solution with the smallest a. ok is false if n is not a sum of two
+// squares (or is negative). It tries every a up to sqrt(n/2), so it
 // takes O(√n).
-func SumOfTwoSquares[E constraints.Integer](n E) optional.Optional[pair.Pair[E, E]] {
+func SumOfTwoSquares[E constraints.Integer](n E) (a, b E, ok bool) {
 	if n < 0 {
-		return optional.Empty[pair.Pair[E, E]]()
+		return 0, 0, false
 	}
 	u := uint64(n)
-	for a := uint64(0); a <= math.MaxUint32 && a*a <= u/2; a++ { // a² <= n - a²
-		rest := u - a*a
-		if b := mathx.Isqrt(rest); b*b == rest {
-			return optional.Of(pair.Of(E(a), E(b)))
+	for i := uint64(0); i <= math.MaxUint32 && i*i <= u/2; i++ { // i² <= n - i²
+		rest := u - i*i
+		if j := mathx.Isqrt(rest); j*j == rest {
+			return E(i), E(j), true
 		}
 	}
-	return optional.Empty[pair.Pair[E, E]]()
+	return 0, 0, false
 }
 
 // DivisorCountSieve returns a table d of length n+1 with d[i] =

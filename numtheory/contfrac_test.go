@@ -115,7 +115,7 @@ func TestConvergents(t *testing.T) {
 
 func TestPell(t *testing.T) {
 	for d := -1; d <= 400; d++ {
-		sol, ok := Pell(d).Value()
+		sol, ok := pellPair(d).Value()
 		if ok != (d > 0 && !IsSquare(d)) {
 			t.Fatalf("Pell(%d) present = %v", d, ok)
 		}
@@ -137,20 +137,20 @@ func TestPell(t *testing.T) {
 			}
 		}
 	}
-	if got := Pell(61).OrZero(); got.First.String() != "1766319049" || got.Second.String() != "226153980" {
+	if got := pellPair(61).OrZero(); got.First.String() != "1766319049" || got.Second.String() != "226153980" {
 		t.Errorf("Pell(61) = %v", got)
 	}
 	// Euler #66: the d <= 1000 with the largest minimal x.
 	best, bestD := new(big.Int), 0
 	for d := 2; d <= 1000; d++ {
-		if sol, ok := Pell(d).Value(); ok && sol.First.Cmp(best) > 0 {
+		if sol, ok := pellPair(d).Value(); ok && sol.First.Cmp(best) > 0 {
 			best, bestD = sol.First, d
 		}
 	}
 	if bestD != 661 {
 		t.Errorf("Euler #66 = %d, want 661", bestD)
 	}
-	if !Pell(uint8(255)).IsPresent() || Pell(uint8(225)).IsPresent() {
+	if !pellPair(uint8(255)).IsPresent() || pellPair(uint8(225)).IsPresent() {
 		t.Error("Pell on uint8")
 	}
 }

@@ -11,11 +11,11 @@ func TestScatterEscapesMarkup(t *testing.T) {
 	const evil = `</script><script>alert(1)</script>&amp;`
 	opts := []Option{WithTitle(evil), WithXLabel(evil), WithYLabel(evil), WithZLabel(evil), WithColor(evil), WithTheme(evil)}
 
-	html2, err := Scatter2D([]Point2D[int]{{X: 1, Y: 2, Label: evil}}, "", opts...)
+	html2, err := scatter2D([]Point2D[int]{{X: 1, Y: 2, Label: evil}}, opts...)
 	if err != nil {
 		t.Fatal(err)
 	}
-	html3, err := Scatter3D([]Point3D[int]{{X: 1, Y: 2, Z: 3, Label: evil}}, "", opts...)
+	html3, err := scatter3D([]Point3D[int]{{X: 1, Y: 2, Z: 3, Label: evil}}, opts...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,17 +38,17 @@ func TestScatterEscapesMarkup(t *testing.T) {
 	}
 
 	// Plain labels are untouched.
-	html, err := Scatter2D([]Point2D[int]{{X: 1, Y: 2, Label: "a b"}}, "", WithTitle("y = x^2"))
+	html, err := scatter2D([]Point2D[int]{{X: 1, Y: 2, Label: "a b"}}, WithTitle("y = x^2"))
 	if err != nil || !strings.Contains(html, `"name":"a b"`) || !strings.Contains(html, `"text":"y = x^2"`) {
 		t.Errorf("plain strings changed: %v", err)
 	}
 }
 
 func TestSaveCSVReportsErrors(t *testing.T) {
-	if err := SaveCSV2D([]Point2D[int]{{X: 1, Y: 2}}, t.TempDir()); err == nil {
+	if err := SaveCSV2D(t.TempDir(), []Point2D[int]{{X: 1, Y: 2}}); err == nil {
 		t.Error("SaveCSV2D to a directory should fail")
 	}
-	if err := SaveCSV3D([]Point3D[int]{{X: 1, Y: 2, Z: 3}}, t.TempDir()); err == nil {
+	if err := SaveCSV3D(t.TempDir(), []Point3D[int]{{X: 1, Y: 2, Z: 3}}); err == nil {
 		t.Error("SaveCSV3D to a directory should fail")
 	}
 }

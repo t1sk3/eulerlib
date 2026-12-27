@@ -3,8 +3,6 @@ package numtheory
 import (
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/optional"
-	"github.com/t1sk3/go-utils/core/pair"
 )
 
 // Gcd returns the greatest common divisor of args, which is never
@@ -74,39 +72,38 @@ func ExtGcd[E constraints.Signed](a, b E) (g, x, y E) {
 }
 
 // ModInverse returns the inverse of a modulo m: the x in [0, |m|) with
-// a*x ≡ 1 (mod m). It returns an empty Optional if a and m are not coprime
-// (so no inverse exists) or m is 0.
-func ModInverse[E constraints.Signed](a, m E) optional.Optional[E] {
+// a*x ≡ 1 (mod m). ok is false if a and m are not coprime (so no inverse
+// exists) or m is 0.
+func ModInverse[E constraints.Signed](a, m E) (E, bool) {
 	if m == 0 {
-		return optional.Empty[E]()
+		return 0, false
 	}
 	m = abs(m)
 	g, x, _ := ExtGcd(a, m)
 	if g != 1 {
-		return optional.Empty[E]()
+		return 0, false
 	}
 	x %= m
 	if x < 0 {
 		x += m
 	}
-	return optional.Of(x)
+	return x, true
 }
 
 // CRT solves the system x ≡ remainders[i] (mod moduli[i]) for every i
 // (the Chinese remainder theorem; the moduli need not be pairwise coprime).
-// It returns the solution x in [0, M) paired with M = lcm(moduli), or an
-// empty Optional if the system has no solution, a modulus is 0, the
-// slices are empty or of different lengths, or M does not fit in E.
-func CRT[E constraints.Signed](remainders, moduli []E) optional.Optional[pair.Pair[E, E]] {
-	none := optional.Empty[pair.Pair[E, E]]()
+// It returns the solution x in [0, m) and m = lcm(moduli). ok is false if
+// the system has no solution, a modulus is 0, the slices are empty or of
+// different lengths, or m does not fit in E.
+func CRT[E constraints.Signed](remainders, moduli []E) (x, m E, ok bool) {
 	if len(remainders) == 0 || len(remainders) != len(moduli) {
-		return none
+		return 0, 0, false
 	}
-	var x, m E = 0, 1
+	m = 1
 	for i := range remainders {
 		r, n := remainders[i], abs(moduli[i])
 		if n == 0 {
-			return none
+			return 0, 0, false
 		}
 		r %= n
 		if r < 0 {
@@ -114,11 +111,11 @@ func CRT[E constraints.Signed](remainders, moduli []E) optional.Optional[pair.Pa
 		}
 		g, p, _ := ExtGcd(m, n)
 		if (r-x)%g != 0 {
-			return none
+			return 0, 0, false
 		}
 		step := n / g
 		if m > mathx.MaxOf[E]()/step {
-			return none // lcm(m, n) = m*step does not fit in E
+			return 0, 0, false // lcm(m, n) = m*step does not fit in E
 		}
 		l := m * step
 		// x + m*k with k = (r-x)/g * p mod step solves both congruences.
@@ -128,7 +125,7 @@ func CRT[E constraints.Signed](remainders, moduli []E) optional.Optional[pair.Pa
 		x += m * k
 		m = l
 	}
-	return optional.Of(pair.Of(x, m))
+	return x, m, true
 }
 
 // PowMod returns x^y mod m in [0, m). Negative x is reduced into [0, m)

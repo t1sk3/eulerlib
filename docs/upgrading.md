@@ -1,6 +1,6 @@
 # Upgrading from v4 to v5
 
-v5 follows go-utils v0.9.0, which moved the types in eulerlib's API to new modules, and drops the `plot`, `progress` and `stopwatch` wrappers that v4.2.0 deprecated. Function names and behaviour are unchanged.
+v5 returns standard iterators and `(value, ok)` results where v4 returned go-utils streams and Optionals. It also follows go-utils v0.9.0, which moved the types in eulerlib's API to new modules, and drops the `plot`, `progress` and `stopwatch` wrappers that v4.2.0 deprecated. Computed results are unchanged.
 
 1. Change imports from `github.com/t1sk3/eulerlib/v4/...` to `github.com/t1sk3/eulerlib/v5/...`.
 2. Change the go-utils imports that you use with eulerlib:
@@ -14,8 +14,23 @@ v5 follows go-utils v0.9.0, which moved the types in eulerlib's API to new modul
    | `github.com/t1sk3/go-utils/types/vector` | `github.com/t1sk3/go-utils/geometry/vector` |
 
    `Optional.Get` no longer exists; `OrZero` does the same.
-3. Replace `github.com/t1sk3/eulerlib/v4/{plot,progress,stopwatch}` with `github.com/t1sk3/eulerlib/workbench/v2/{plot,progress,stopwatch}`. The API is the same.
-4. Run `go get github.com/t1sk3/eulerlib/v5` and `go mod tidy`.
+3. Replace `github.com/t1sk3/eulerlib/v4/{plot,progress,stopwatch}` with `github.com/t1sk3/eulerlib/workbench/v2/{plot,progress,stopwatch}`. `progress` and `stopwatch` are the same; `plot` changed, as below.
+4. Run `go get github.com/t1sk3/eulerlib/v5` and `go mod tidy`, then fix what no longer compiles:
+
+   | v4 | v5 |
+   |---|---|
+   | a function returning `stream.Stream`, such as `primes.All` or `combinatorics.Permutations` | add the suffix `Stream` (`primes.AllStream`), or keep the name and `range` over the iterator |
+   | `s := sv.Stream()` (`*primes.Sieve`) | `s := sv.AllStream()` |
+   | `for _, p := range sequences.Farey(n).ToSlice()` | `for a, b := range sequences.Farey(n)` (also `numtheory.AmicablePairs`) |
+   | `primes.PrevPrime(n)`, `numtheory.ModInverse(a, m)`, `ModSqrt`, `MultiplicativeOrder`, `figurate.PolygonalIndex` as `Optional` | `v, ok := ...`; or `optional.OfOk(...)` to keep the `Optional` |
+   | `numtheory.CRT(rs, ms)` as `Optional` of a pair | `x, m, ok := numtheory.CRT(rs, ms)` |
+   | `numtheory.Pell(d)` | `x, y, ok := numtheory.Pell(d)` |
+   | `numtheory.SumOfTwoSquares(n)` | `a, b, ok := numtheory.SumOfTwoSquares(n)` |
+   | `sequences.LongestCollatz(limit)` as a pair | `start, length := sequences.LongestCollatz(limit)` |
+   | `numtheory.FactorizeBig(n)` | `for p, e := range numtheory.FactorsBig(n)` |
+   | `h.ToVec2()` (`geometry.Hex`) | `h.Vec2()` |
+   | `plot.Scatter2D(points, path, opts...)` | `plot.SaveScatter2D(path, points, opts...)`, or `plot.WriteScatter2D(w, points, opts...)`; same for 3D |
+   | `plot.SaveCSV2D(points, path)` | `plot.SaveCSV2D(path, points)`; same for 3D |
 
 # Upgrading from v3 to v4
 

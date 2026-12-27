@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
+	"github.com/t1sk3/go-utils/core/optional"
 	"github.com/t1sk3/go-utils/stream"
 )
 
@@ -92,7 +93,7 @@ func TestNextPrevPrime(t *testing.T) {
 			t.Fatalf("NextPrime(%d) = %d, want %d", n, got, ref[i])
 		}
 		j, _ := slices.BinarySearch(ref, n)
-		prev := PrevPrime(n)
+		prev := optional.OfOk(PrevPrime(n))
 		if j == 0 {
 			if prev.IsPresent() {
 				t.Fatalf("PrevPrime(%d) = %v, want empty", n, prev)
@@ -104,7 +105,7 @@ func TestNextPrevPrime(t *testing.T) {
 	if got := NextPrime(uint64(18_446_744_073_709_551_556)); got != 18_446_744_073_709_551_557 {
 		t.Errorf("NextPrime near 2^64 = %d", got)
 	}
-	if got := PrevPrime(uint64(math.MaxUint64)).OrZero(); got != 18_446_744_073_709_551_557 {
+	if got := optional.OfOk(PrevPrime(uint64(math.MaxUint64))).OrZero(); got != 18_446_744_073_709_551_557 {
 		t.Errorf("PrevPrime(MaxUint64) = %d", got)
 	}
 	mustPanic(t, "NextPrime(uint8(251))", func() { NextPrime(uint8(251)) })
@@ -139,8 +140,8 @@ func TestSieve(t *testing.T) {
 	if got := stream.Range(0, 30).Filter(sv.IsPrime).ToSlice(); !slices.Equal(got, []int{2, 3, 5, 7, 11, 13, 17, 19, 23, 29}) {
 		t.Errorf("Filter(sv.IsPrime) = %v", got)
 	}
-	testutil.Reusable(t, sv.Stream(), -1)
-	testutil.EarlyExit(t, sv.Stream(), 5)
+	testutil.Reusable(t, sv.AllStream(), -1)
+	testutil.EarlyExit(t, sv.AllStream(), 5)
 	mustPanic(t, "NewSieve(-1)", func() { NewSieve(-1) })
 	if NewSieve(uint8(255)).Count() != 54 {
 		t.Error("NewSieve(uint8(255)).Count() != 54")
@@ -149,8 +150,8 @@ func TestSieve(t *testing.T) {
 
 func TestStreams(t *testing.T) {
 	ref := referencePrimes(0, 200_000)
-	if got := All[int]().Limit(len(ref)).ToSlice(); !slices.Equal(got, ref) {
-		t.Fatal("All() disagrees with trial division")
+	if got := AllStream[int]().Limit(len(ref)).ToSlice(); !slices.Equal(got, ref) {
+		t.Fatal("AllStream() disagrees with trial division")
 	}
 	if got := UpTo(200_000); !slices.Equal(got, ref) {
 		t.Fatal("UpTo disagrees with trial division")
@@ -160,8 +161,8 @@ func TestStreams(t *testing.T) {
 	}
 	for _, r := range [][2]int{{-10, 1}, {-10, 2}, {0, 0}, {2, 2}, {3, 3}, {4, 4}, {10, 5}, {90, 100}, {1000, 3000}, {131_000, 200_000}} {
 		want := referencePrimes(r[0], r[1])
-		if got := Between(r[0], r[1]).ToSlice(); !slices.Equal(got, want) {
-			t.Fatalf("Between(%d, %d) = %v, want %v", r[0], r[1], got, want)
+		if got := BetweenStream(r[0], r[1]).ToSlice(); !slices.Equal(got, want) {
+			t.Fatalf("BetweenStream(%d, %d) = %v, want %v", r[0], r[1], got, want)
 		}
 		if got := Count(r[0], r[1]); got != len(want) {
 			t.Fatalf("Count(%d, %d) = %d, want %d", r[0], r[1], got, len(want))
@@ -174,13 +175,13 @@ func TestStreams(t *testing.T) {
 			t.Fatalf("Sum(%d, %d) = %d, want %d", r[0], r[1], got, sum)
 		}
 	}
-	if got := From(100).Limit(3).ToSlice(); !slices.Equal(got, []int{101, 103, 107}) {
-		t.Errorf("From(100) = %v", got)
+	if got := FromStream(100).Limit(3).ToSlice(); !slices.Equal(got, []int{101, 103, 107}) {
+		t.Errorf("FromStream(100) = %v", got)
 	}
-	if got := From(101).Limit(1).ToSlice(); !slices.Equal(got, []int{101}) {
-		t.Errorf("From(101) = %v", got)
+	if got := FromStream(101).Limit(1).ToSlice(); !slices.Equal(got, []int{101}) {
+		t.Errorf("FromStream(101) = %v", got)
 	}
-	if got := All[int]().TakeWhile(stream.LessThan(100)).Count(); got != 25 {
+	if got := AllStream[int]().TakeWhile(stream.LessThan(100)).Count(); got != 25 {
 		t.Errorf("primes below 100 = %d, want 25", got)
 	}
 	if len(First[int](0)) != 0 || len(UpTo(1)) != 0 {
@@ -189,29 +190,29 @@ func TestStreams(t *testing.T) {
 }
 
 func TestStreamsStopAtTypeLimit(t *testing.T) {
-	got := All[uint8]().ToSlice()
+	got := AllStream[uint8]().ToSlice()
 	if len(got) != 54 || got[len(got)-1] != 251 {
-		t.Errorf("All[uint8]() has %d primes ending at %d, want 54 ending at 251", len(got), got[len(got)-1])
+		t.Errorf("AllStream[uint8]() has %d primes ending at %d, want 54 ending at 251", len(got), got[len(got)-1])
 	}
-	if got := All[int8]().ToSlice(); got[len(got)-1] != 127 {
-		t.Errorf("All[int8]() ends at %d, want 127", got[len(got)-1])
+	if got := AllStream[int8]().ToSlice(); got[len(got)-1] != 127 {
+		t.Errorf("AllStream[int8]() ends at %d, want 127", got[len(got)-1])
 	}
 	if got := len(First[uint8](1000)); got != 54 {
 		t.Errorf("First[uint8](1000) has %d primes, want 54", got)
 	}
-	if got := From(uint64(18_446_744_073_709_551_500)).ToSlice(); !slices.Equal(got, []uint64{18_446_744_073_709_551_521, 18_446_744_073_709_551_533, 18_446_744_073_709_551_557}) {
+	if got := FromStream(uint64(18_446_744_073_709_551_500)).ToSlice(); !slices.Equal(got, []uint64{18_446_744_073_709_551_521, 18_446_744_073_709_551_533, 18_446_744_073_709_551_557}) {
 		t.Errorf("primes from 2^64-116 = %v", got)
 	}
-	if got := From(int64(math.MaxInt64 - 100)).ToSlice(); !slices.Equal(got, []int64{9_223_372_036_854_775_783}) {
+	if got := FromStream(int64(math.MaxInt64 - 100)).ToSlice(); !slices.Equal(got, []int64{9_223_372_036_854_775_783}) {
 		t.Errorf("primes from MaxInt64-100 = %v", got)
 	}
 }
 
 func TestStreamsReusableAndEarlyExit(t *testing.T) {
 	for name, s := range map[string]stream.Stream[int]{
-		"All":     All[int](),
-		"From":    From(1000),
-		"Between": Between(10, 10_000),
+		"All":     AllStream[int](),
+		"From":    FromStream(1000),
+		"Between": BetweenStream(10, 10_000),
 	} {
 		t.Run(name, func(t *testing.T) {
 			testutil.Reusable(t, s, 100)
@@ -257,7 +258,7 @@ func mustPanic(t *testing.T, name string, f func()) {
 
 func BenchmarkAllFirst1M(b *testing.B) {
 	for b.Loop() {
-		All[int]().Limit(1_000_000).Count()
+		AllStream[int]().Limit(1_000_000).Count()
 	}
 }
 
@@ -304,8 +305,8 @@ func TestSegmentedLargeRanges(t *testing.T) {
 	}
 	for _, r := range ranges {
 		want := referenceBetween(r[0], r[1])
-		if got := Between(r[0], r[1]).ToSlice(); !slices.Equal(got, want) {
-			t.Errorf("Between(%d, %d): got %d primes, want %d", r[0], r[1], len(got), len(want))
+		if got := BetweenStream(r[0], r[1]).ToSlice(); !slices.Equal(got, want) {
+			t.Errorf("BetweenStream(%d, %d): got %d primes, want %d", r[0], r[1], len(got), len(want))
 		}
 	}
 }

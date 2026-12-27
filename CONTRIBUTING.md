@@ -41,7 +41,7 @@ CI also runs two more jobs:
 - **Compare against a reference.** Test a function against an independent implementation: `math/big`, plain `int` arithmetic that cannot overflow for the inputs, or a brute-force search. Do not use the function, or a helper it shares, as its own reference.
 - **Test small types exhaustively.** If every input of an 8-bit or 16-bit type can be checked in about a second, check them all.
 - **Test boundary values for wide types.** For 32- and 64-bit types, combine random inputs with the values at the edges: the minimum, minimum + 1, −1, 0, 1, maximum − 1, the maximum, and inputs whose intermediate results overflow. A generic function needs tests for both signed and unsigned types.
-- **Check every stream.** Every function that returns a `stream.Stream` must pass `testutil.Reusable` (consuming it twice gives the same elements) and `testutil.EarlyExit` (breaking out early leaves no goroutine behind).
+- **Check every sequence.** A function that generates a sequence returns an `iter.Seq` or `iter.Seq2`, and has a companion with the suffix `Stream` that returns a go-utils `stream.Stream`. The stream must pass `testutil.Reusable` (consuming it twice gives the same elements) and `testutil.EarlyExit` (breaking out early leaves no goroutine behind). Add the pair to `TestStreamCompanions`.
 - **Start a bug fix with a failing test.** Write a test that fails on `main` for the reason the bug describes, then fix the code. Never weaken or delete a test to make a change pass.
 - **Measure performance claims.** Run `go test -bench … -count=10` before and after the change, compare the results with [benchstat](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat), and put the numbers in the pull request.
 
@@ -49,9 +49,9 @@ CI also runs two more jobs:
 
 Every doc comment says what happens at the edges: zero and negative inputs, the minimum value of a signed type, panics, and overflow.
 
-- **Predicates and functions that return an `Optional` must be exact for every value of E.** A wrong `true` caused by a wrapped intermediate value is a bug. Use the 128-bit helpers in `internal/mathx`, or fall back to `math/big` when needed. Keep the common path free of allocations.
+- **Predicates and functions that return `(value, ok)` must be exact for every value of E.** A wrong `true` caused by a wrapped intermediate value is a bug. Use the 128-bit helpers in `internal/mathx`, or fall back to `math/big` when needed. Keep the common path free of allocations.
 - **Functions that build large numbers may wrap,** as ordinary Go arithmetic does. Examples are `Pow`, `Lcm`, `Factorial`, `digits.Concat` and the `Nth*` functions. Their doc comments must say so.
-- **Streams stop at the largest value of their element type** instead of overflowing.
+- **Sequences stop at the largest value of their element type** instead of overflowing.
 - **Programmer errors panic.** Examples are a zero modulus, a negative exponent, and a base out of range. The doc comment must list each panic.
 
 ## Scope
