@@ -55,8 +55,10 @@ defer stopwatch.Start("part 2")()
 
 | Function | Description |
 |---|---|
-| `Scatter2D(points, path, opts...)`, `Scatter3D(...)` | Interactive HTML scatter plots (ECharts via [go-echarts](https://github.com/go-echarts/go-echarts)); returns the HTML and writes it to `path` if non-empty |
-| `SaveCSV2D`, `SaveCSV3D` | CSV export |
+| `WriteScatter2D(w, points, opts...)`, `WriteScatter3D` | Write an interactive HTML scatter plot (ECharts via [go-echarts](https://github.com/go-echarts/go-echarts)) to an `io.Writer` |
+| `SaveScatter2D(path, points, opts...)`, `SaveScatter3D` | The same, into a file |
+| `WriteCSV2D(w, points)`, `WriteCSV3D` | CSV export to an `io.Writer` |
+| `SaveCSV2D(path, points)`, `SaveCSV3D` | CSV export into a file |
 | `Point2D[E]{X, Y, Label}`, `Point3D[E]{X, Y, Z, Label}` | A point to plot; `Label` is optional |
 | `PointFromVec2`, `PointFromVec3`, `PointFromPair`, `Points2D(seq)`, `Points3D(seq)` | Build points from go-utils vectors, pairs and `iter.Seq`s |
 
@@ -65,7 +67,9 @@ Options (type `Option`): `WithTitle`, `WithXLabel`, `WithYLabel`, `WithZLabel`, 
 ```go
 pts := plot.Points2D(stream.RangeClosed(1, 10).
 	Map(func(n int) vector.Vec2[int] { return vector.Of2(n, n*n) }).All())
-plot.Scatter2D(pts, "squares.html", plot.WithTitle("y = x^2"))
+if err := plot.SaveScatter2D("squares.html", pts, plot.WithTitle("y = x^2")); err != nil {
+	log.Fatal(err)
+}
 ```
 
 ## Relation to eulerlib
