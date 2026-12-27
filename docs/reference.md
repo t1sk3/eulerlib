@@ -89,7 +89,7 @@ Sequences are standard iterators, `iter.Seq` or `iter.Seq2`. Wrap one with go-ut
 | Function | Description |
 |---|---|
 | `fibonacci.All[E]()`, `AllBig()`, `First`, `Nth`, `NthBig`, `IndexOfFirstWithDigits` | F(0) = 0, F(1) = 1; `All` and `AllBig` are `iter.Seq`; `NthBig` uses fast doubling |
-| `figurate.NthTriangular`, `NthSquare`, `NthPentagonal`, `NthHexagonal`, `NthPolygonal(s, n)` | n-th figurate numbers |
+| `figurate.NthTriangular`, `NthSquare`, `NthPentagonal`, `NthHexagonal`, `NthPolygonal(s, n)` | n-th figurate numbers; panic if the result does not fit in E |
 | `figurate.IsTriangular`, `IsPentagonal`, `IsHexagonal`, `IsPolygonal(s, n)` | Exact for every value of E |
 | `figurate.PolygonalIndex(s, n)` | The k with P(s, k) = n, as `(k, ok)` |
 | `figurate.Triangulars`, `Squares`, `Pentagonals`, `Hexagonals`, `Polygonals(s)` | `iter.Seq` starting at n = 1 |
