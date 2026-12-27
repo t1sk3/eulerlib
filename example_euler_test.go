@@ -1,4 +1,4 @@
-// Project Euler solutions written with the v4 API. Every Example's answer is
+// Project Euler solutions written with eulerlib. Every Example's answer is
 // also checked against a brute-force reference in TestEulerAgainstBruteForce,
 // so the expected outputs are computed, not copied from somewhere.
 package eulerlib_test
@@ -30,19 +30,19 @@ func euler5() int {
 }
 
 func euler7() int {
-	return primes.All[int]().Skip(10_000).FindFirst().OrZero()
+	return stream.FromSeq(primes.All[int]()).Skip(10_000).FindFirst().OrZero()
 }
 
 func euler10() int {
-	return stream.Sum(primes.Between(2, 2_000_000))
+	return stream.Sum(stream.FromSeq(primes.Between(2, 2_000_000)))
 }
 
 func euler14() pair.Pair[int, int] {
-	return sequences.LongestCollatz(1_000_000)
+	return pair.Of(sequences.LongestCollatz(1_000_000))
 }
 
 func euler21() int {
-	return numtheory.AmicablePairs(10_000).Fold(0, func(acc int, p pair.Pair[int, int]) int {
+	return stream.FromSeq2(numtheory.AmicablePairs(10_000)).Fold(0, func(acc int, p pair.Pair[int, int]) int {
 		return acc + p.First + p.Second
 	})
 }
@@ -54,7 +54,7 @@ func euler24() int {
 func euler45() int64 {
 	// Every hexagonal number is triangular; H(1) = 1 and H(143) = 40755 are
 	// the first two that are also pentagonal.
-	return figurate.Hexagonals[int64]().Filter(figurate.IsPentagonal[int64]).Skip(2).FindFirst().OrZero()
+	return stream.FromSeq(figurate.Hexagonals[int64]()).Filter(figurate.IsPentagonal[int64]).Skip(2).FindFirst().OrZero()
 }
 
 func Example_euler1() {
@@ -97,10 +97,10 @@ func Example_euler45() {
 	// Output: 1533776805
 }
 
-// The "Working with streams" snippets from the README.
+// A tour of iterators and streams.
 func Example_streams() {
-	// Infinite prime stream, bounded with TakeWhile.
-	fmt.Println(primes.All[int]().TakeWhile(stream.LessThan(30)).ToSlice())
+	// Endless primes, bounded with TakeWhile.
+	fmt.Println(stream.FromSeq(primes.All[int]()).TakeWhile(stream.LessThan(30)).ToSlice())
 
 	// Factors is an iter.Seq2: range over it, or collect it into a map.
 	for p, e := range numtheory.Factors(360) {
@@ -114,7 +114,7 @@ func Example_streams() {
 	fmt.Println(stream.Range(1, 20).Filter(numtheory.DivisibleBy(7)).ToSlice())
 
 	// Lazy permutations: nothing is generated until it is consumed.
-	for p := range combinatorics.LexPermutations([]int{1, 2, 3}).Limit(2).All() {
+	for p := range stream.FromSeq(combinatorics.LexPermutations([]int{1, 2, 3})).Limit(2).All() {
 		fmt.Print(p)
 	}
 	fmt.Println()

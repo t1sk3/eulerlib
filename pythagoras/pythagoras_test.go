@@ -1,9 +1,11 @@
 package pythagoras
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
+	"github.com/t1sk3/go-utils/stream"
 )
 
 // gcd is the test's own reference, independent of the package's.
@@ -46,7 +48,7 @@ func bruteTriplets(maxC int, primitive bool) map[Triplet[int]]bool {
 
 func TestPrimitiveTriplets(t *testing.T) {
 	want := bruteTriplets(100, true)
-	got := PrimitiveTriplets(100).ToSlice()
+	got := slices.Collect(PrimitiveTriplets(100))
 	if len(want) != 16 {
 		t.Fatalf("brute force found %d primitive triplets with c <= 100, the plan says 16", len(want))
 	}
@@ -60,7 +62,7 @@ func TestPrimitiveTriplets(t *testing.T) {
 	}
 	testutil.Reusable(t, PrimitiveTriplets(1000), -1)
 	testutil.EarlyExit(t, PrimitiveTriplets(1000), 3)
-	if PrimitiveTriplets(4).Count() != 0 || PrimitiveTriplets(5).Count() != 1 {
+	if stream.FromSeq(PrimitiveTriplets(4)).Count() != 0 || stream.FromSeq(PrimitiveTriplets(5)).Count() != 1 {
 		t.Error("small bounds")
 	}
 }
@@ -73,7 +75,7 @@ func TestTripletsWithPerimeterAtMost(t *testing.T) {
 			want[tr] = true
 		}
 	}
-	got := TripletsWithPerimeterAtMost(p).ToSlice()
+	got := slices.Collect(TripletsWithPerimeterAtMost(p))
 	seen := map[Triplet[int]]bool{}
 	for _, tr := range got {
 		if seen[tr] {
@@ -93,7 +95,7 @@ func TestTripletsWithPerimeterAtMost(t *testing.T) {
 
 func TestEuler39(t *testing.T) {
 	// The perimeter p <= 1000 with the most right-triangle solutions.
-	counts := TripletsWithPerimeterAtMost(1000).CountBy(Triplet[int].Perimeter)
+	counts := stream.FromSeq(TripletsWithPerimeterAtMost(1000)).CountBy(Triplet[int].Perimeter)
 	best := 0
 	for per, c := range counts {
 		if c > counts[best] || (c == counts[best] && per < best) {

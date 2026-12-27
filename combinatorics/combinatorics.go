@@ -1,22 +1,22 @@
 // Package combinatorics counts and enumerates arrangements: factorials,
-// binomial coefficients, integer partitions, and lazy streams of
+// binomial coefficients, integer partitions, and lazy iterators over
 // permutations, combinations, subsets and Cartesian products.
 //
 // Every enumeration copies its input once per iteration, never modifies the
 // caller's slice, and yields a fresh slice per element, so callers may keep
 // (or modify) the slices they receive. That costs one allocation per
-// element; collecting a stream of n! permutations still holds all of them
-// in memory, so prefer ranging over it or bounding it with Limit.
+// element; collecting n! permutations (with slices.Collect, say) still holds
+// all of them in memory, so prefer ranging over them.
 package combinatorics
 
 import (
 	"cmp"
+	"iter"
 	"math"
 	"math/big"
 	"slices"
 
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // Factorial returns n!. It overflows E silently for large n (21! does not
@@ -116,7 +116,11 @@ func PartitionTable(n int) []*big.Int {
 // the ci count each distinct value. PermutationCount of "AAB" is 3. It
 // panics if the result does not fit in an int.
 func PermutationCount[E comparable](items []E) int {
-	r := multinomial(stream.FromSlice(items).CountBy(stream.Identity[E]))
+	counts := map[E]int{}
+	for _, v := range items {
+		counts[v]++
+	}
+	r := multinomial(counts)
 	if !r.IsInt64() || int64(int(r.Int64())) != r.Int64() {
 		panic("combinatorics: PermutationCount overflows int")
 	}
@@ -157,8 +161,8 @@ func DigitFactorialSum[E constraints.Integer](n E) E {
 // algorithm. Equal elements are not merged (see LexPermutations for that),
 // and the order is Heap's, not lexicographic. The first permutation is
 // items itself. items is not modified.
-func Permutations[E any](items []E) stream.Stream[[]E] {
-	return stream.FromSeq(func(yield func([]E) bool) {
+func Permutations[E any](items []E) iter.Seq[[]E] {
+	return func(yield func([]E) bool) {
 		a := slices.Clone(items)
 		if !yield(slices.Clone(a)) {
 			return
@@ -181,15 +185,15 @@ func Permutations[E any](items []E) stream.Stream[[]E] {
 				i++
 			}
 		}
-	})
+	}
 }
 
 // LexPermutations returns the distinct orderings of items in lexicographic
 // order, starting from the sorted order. Equal elements are not repeated:
 // LexPermutations([1 1 2]) yields [1 1 2], [1 2 1], [2 1 1]. items is not
 // modified.
-func LexPermutations[E cmp.Ordered](items []E) stream.Stream[[]E] {
-	return stream.FromSeq(func(yield func([]E) bool) {
+func LexPermutations[E cmp.Ordered](items []E) iter.Seq[[]E] {
+	return func(yield func([]E) bool) {
 		a := slices.Clone(items)
 		slices.Sort(a)
 		for {
@@ -197,7 +201,7 @@ func LexPermutations[E cmp.Ordered](items []E) stream.Stream[[]E] {
 				return
 			}
 		}
-	})
+	}
 }
 
 // nextPermutation rearranges a into the next lexicographic permutation and
@@ -265,10 +269,10 @@ func NthPermutation[E cmp.Ordered](items []E, k int) []E {
 // equal elements are not merged. It yields one empty slice for k == 0 and
 // nothing for k < 0 or k > len(items). Unlike eulerlib v3's bitmask
 // version, it works for any number of items.
-func Combinations[E any](items []E, k int) stream.Stream[[]E] {
-	return stream.FromSeq(func(yield func([]E) bool) {
+func Combinations[E any](items []E, k int) iter.Seq[[]E] {
+	return func(yield func([]E) bool) {
 		combinations(slices.Clone(items), k, yield)
-	})
+	}
 }
 
 func combinations[E any](a []E, k int, yield func([]E) bool) bool {
@@ -305,23 +309,23 @@ func combinations[E any](a []E, k int, yield func([]E) bool) bool {
 
 // Subsets returns all 2^len(items) subsets of items, ordered by size and
 // then like Combinations: the empty subset first and items itself last.
-func Subsets[E any](items []E) stream.Stream[[]E] {
-	return stream.FromSeq(func(yield func([]E) bool) {
+func Subsets[E any](items []E) iter.Seq[[]E] {
+	return func(yield func([]E) bool) {
 		a := slices.Clone(items)
 		for k := 0; k <= len(a); k++ {
 			if !combinations(a, k, yield) {
 				return
 			}
 		}
-	})
+	}
 }
 
 // CartesianProduct returns every slice whose i-th element is taken from
 // sets[i], with the last set varying fastest (like nested loops). It
 // yields one empty slice when sets is empty, and nothing if any set is
 // empty.
-func CartesianProduct[E any](sets ...[]E) stream.Stream[[]E] {
-	return stream.FromSeq(func(yield func([]E) bool) {
+func CartesianProduct[E any](sets ...[]E) iter.Seq[[]E] {
+	return func(yield func([]E) bool) {
 		ss := make([][]E, len(sets))
 		for i, s := range sets {
 			if len(s) == 0 {
@@ -348,5 +352,5 @@ func CartesianProduct[E any](sets ...[]E) stream.Stream[[]E] {
 			}
 			idx[i]++
 		}
-	})
+	}
 }

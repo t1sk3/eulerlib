@@ -113,11 +113,13 @@ func Nth[E constraints.Integer](n int) E {
 	if n < 1 {
 		panic("primes: Nth needs n >= 1")
 	}
-	p, ok := All[E]().Skip(n - 1).FindFirst().Value()
-	if !ok {
-		panic("primes: Nth overflows the element type")
+	i := 0
+	for p := range All[E]() {
+		if i++; i == n {
+			return p
+		}
 	}
-	return p
+	panic("primes: Nth overflows the element type")
 }
 
 // IsPrimeBig reports whether n is prime. It is exact for n < 2^64; above

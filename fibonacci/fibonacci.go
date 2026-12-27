@@ -1,25 +1,29 @@
 // Package fibonacci provides the Fibonacci numbers F(0) = 0, F(1) = 1,
-// F(n) = F(n-1) + F(n-2), as streams and as single terms, with
+// F(n) = F(n-1) + F(n-2), as iterators and as single terms, with
 // arbitrary-precision variants backed by math/big.
 package fibonacci
 
 import (
+	"iter"
 	"math/big"
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // All returns the Fibonacci numbers 0, 1, 1, 2, 3, 5, ... that fit in E,
 // and ends at the largest one: All[int64]() has 93 elements, F(0) to
-// F(92), and All[uint8]() ends at 233. Bound it with Limit or TakeWhile:
+// F(92), and All[uint8]() ends at 233:
 //
-//	fibonacci.All[int]().TakeWhile(stream.AtMost(4_000_000))
+//	for f := range fibonacci.All[int]() {
+//		if f > 4_000_000 {
+//			break
+//		}
+//	}
 //
-// The stream can be consumed any number of times.
-func All[E constraints.Integer]() stream.Stream[E] {
-	return stream.FromSeq(func(yield func(E) bool) {
+// The sequence can be ranged over any number of times.
+func All[E constraints.Integer]() iter.Seq[E] {
+	return func(yield func(E) bool) {
 		maxE := mathx.MaxOf[E]()
 		a, b := E(0), E(1)
 		for {
@@ -32,14 +36,14 @@ func All[E constraints.Integer]() stream.Stream[E] {
 			}
 			a, b = b, a+b
 		}
-	})
+	}
 }
 
 // AllBig returns every Fibonacci number, 0, 1, 1, 2, ..., as a *big.Int.
-// The stream is infinite, so bound it with Limit or TakeWhile. Each element
-// is a new *big.Int that the caller may keep or modify.
-func AllBig() stream.Stream[*big.Int] {
-	return stream.FromSeq(func(yield func(*big.Int) bool) {
+// The sequence is endless, so break out of the loop when you are done. Each
+// element is a new *big.Int that the caller may keep or modify.
+func AllBig() iter.Seq[*big.Int] {
+	return func(yield func(*big.Int) bool) {
 		a, b := big.NewInt(0), big.NewInt(1)
 		for {
 			if !yield(new(big.Int).Set(a)) {
@@ -48,7 +52,7 @@ func AllBig() stream.Stream[*big.Int] {
 			a.Add(a, b)
 			a, b = b, a
 		}
-	})
+	}
 }
 
 // First returns F(0), ..., F(n-1). If some of those do not fit in E, it
@@ -57,7 +61,14 @@ func First[E constraints.Integer](n int) []E {
 	if n <= 0 {
 		return []E{}
 	}
-	return All[E]().Limit(n).ToSlice()
+	out := []E{}
+	for v := range All[E]() {
+		out = append(out, v)
+		if len(out) == n {
+			break
+		}
+	}
+	return out
 }
 
 // Nth returns F(n). It panics if n < 0 or F(n) does not fit in E (use
@@ -66,11 +77,14 @@ func Nth[E constraints.Integer](n int) E {
 	if n < 0 {
 		panic("fibonacci: Nth with negative n")
 	}
-	v, ok := All[E]().Skip(n).FindFirst().Value()
-	if !ok {
-		panic("fibonacci: Nth overflows the element type")
+	i := 0
+	for v := range All[E]() {
+		if i == n {
+			return v
+		}
+		i++
 	}
-	return v
+	panic("fibonacci: Nth overflows the element type")
 }
 
 // NthBig returns F(n) as a *big.Int, using fast doubling in O(log n)

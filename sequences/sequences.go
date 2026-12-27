@@ -5,20 +5,20 @@
 package sequences
 
 import (
+	"iter"
+
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/pair"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // Collatz returns the Collatz sequence starting at n: n, ..., 1. It is
 // empty for n <= 0.
 //
 // 3n+1 can exceed E long before n is near E's maximum (for int32, starting
-// at 113383 already climbs above 2^31), so the stream panics if the next
+// at 113383 already climbs above 2^31), so the sequence panics if the next
 // value would overflow E. CollatzLength does not have this limit.
-func Collatz[E constraints.Signed](n E) stream.Stream[E] {
-	return stream.FromSeq(func(yield func(E) bool) {
+func Collatz[E constraints.Signed](n E) iter.Seq[E] {
+	return func(yield func(E) bool) {
 		if n <= 0 {
 			return
 		}
@@ -36,14 +36,14 @@ func Collatz[E constraints.Signed](n E) stream.Stream[E] {
 				m = 3*m + 1
 			}
 		}
-	})
+	}
 }
 
 // CollatzLength returns the number of terms of the Collatz sequence
 // starting at n, counting n and the final 1: CollatzLength(1) is 1 and
 // CollatzLength(6) is 9. It returns 0 for n <= 0. It works in uint64
-// internally, so it is not limited by the size of E, and equals
-// Collatz(n).Count() whenever that does not overflow.
+// internally, so it is not limited by the size of E, and equals the number
+// of terms Collatz(n) yields whenever that does not overflow.
 func CollatzLength[E constraints.Signed](n E) int {
 	if n <= 0 {
 		return 0
@@ -89,14 +89,13 @@ func CollatzLengths[E constraints.Signed](limit E) []int {
 
 // LongestCollatz returns the starting number in [1, limit) with the
 // longest Collatz sequence, paired with that sequence's length (Project
-// Euler #14). Ties go to the smallest starting number. It returns the
-// zero Pair for limit <= 1.
-func LongestCollatz[E constraints.Signed](limit E) pair.Pair[E, int] {
-	var best pair.Pair[E, int]
+// Euler #14). Ties go to the smallest starting number. It returns 0, 0 for
+// limit <= 1.
+func LongestCollatz[E constraints.Signed](limit E) (start E, length int) {
 	for i, l := range CollatzLengths(limit) {
-		if l > best.Second {
-			best = pair.Of(E(i), l)
+		if l > length {
+			start, length = E(i), l
 		}
 	}
-	return best
+	return start, length
 }

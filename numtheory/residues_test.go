@@ -20,21 +20,23 @@ func TestMultiplicativeOrder(t *testing.T) {
 					}
 				}
 			}
-			got, gotOK := MultiplicativeOrder(a, m).Value()
+			got, gotOK := MultiplicativeOrder(a, m)
 			if gotOK != ok || got != want {
 				t.Fatalf("MultiplicativeOrder(%d, %d) = %d %v, want %d %v", a, m, got, gotOK, want, ok)
 			}
 		}
 	}
-	if MultiplicativeOrder(3, 0).IsPresent() || MultiplicativeOrder(3, -7).IsPresent() {
-		t.Error("order modulo m <= 0 should be empty")
+	for _, m := range []int{0, -7} {
+		if k, ok := MultiplicativeOrder(3, m); ok {
+			t.Errorf("MultiplicativeOrder(3, %d) = %d, want not ok", m, k)
+		}
 	}
 	// 2^61-1 is prime and 2 has order 61 modulo it.
-	if got := MultiplicativeOrder(uint64(2), 1<<61-1).OrZero(); got != 61 {
-		t.Errorf("order of 2 mod 2^61-1 = %d", got)
+	if got, ok := MultiplicativeOrder(uint64(2), 1<<61-1); !ok || got != 61 {
+		t.Errorf("order of 2 mod 2^61-1 = %d %v, want 61", got, ok)
 	}
-	if got := MultiplicativeOrder(uint8(3), 250).OrZero(); got != 100 {
-		t.Errorf("order of 3 mod 250 [uint8] = %d, want 100", got)
+	if got, ok := MultiplicativeOrder(uint8(3), 250); !ok || got != 100 {
+		t.Errorf("order of 3 mod 250 [uint8] = %d %v, want 100", got, ok)
 	}
 }
 
@@ -83,9 +85,9 @@ func TestJacobiModSqrtPrimitiveRoot(t *testing.T) {
 		}
 		for a := -p; a < 2*p; a++ {
 			r := ((a % p) + p) % p
-			root, ok := ModSqrt(a, p).Value()
+			root, ok := ModSqrt(a, p)
 			if ok != squares[r] {
-				t.Fatalf("ModSqrt(%d, %d) present = %v, want %v", a, p, ok, squares[r])
+				t.Fatalf("ModSqrt(%d, %d) ok = %v, want %v", a, p, ok, squares[r])
 			}
 			if ok && (root*root%p != r || root > p-root && root != 0) {
 				t.Fatalf("ModSqrt(%d, %d) = %d", a, p, root)
@@ -103,11 +105,11 @@ func TestJacobiModSqrtPrimitiveRoot(t *testing.T) {
 			}
 		}
 		g := PrimitiveRoot(p)
-		if ord := MultiplicativeOrder(g, p).OrZero(); p > 2 && ord != p-1 {
-			t.Fatalf("PrimitiveRoot(%d) = %d has order %d", p, g, ord)
+		if ord, ok := MultiplicativeOrder(g, p); p > 2 && (!ok || ord != p-1) {
+			t.Fatalf("PrimitiveRoot(%d) = %d has order %d %v", p, g, ord, ok)
 		}
 		for h := 2; h < g; h++ {
-			if MultiplicativeOrder(h, p).OrZero() == p-1 {
+			if ord, _ := MultiplicativeOrder(h, p); ord == p-1 {
 				t.Fatalf("PrimitiveRoot(%d) = %d, but %d is smaller", p, g, h)
 			}
 		}
@@ -129,9 +131,9 @@ func TestJacobiModSqrtPrimitiveRoot(t *testing.T) {
 		for range 200 {
 			x := rand.Uint64N(p)
 			a := MulMod(x, x, p)
-			root := ModSqrt(a, p).OrZero()
-			if MulMod(root, root, p) != a {
-				t.Fatalf("ModSqrt(%d, %d) = %d", a, p, root)
+			root, ok := ModSqrt(a, p)
+			if !ok || MulMod(root, root, p) != a {
+				t.Fatalf("ModSqrt(%d, %d) = %d %v", a, p, root, ok)
 			}
 		}
 	}
