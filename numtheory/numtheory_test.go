@@ -10,7 +10,6 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
 	"github.com/t1sk3/eulerlib/v5/primes"
-	"github.com/t1sk3/go-utils/core/optional"
 	"github.com/t1sk3/go-utils/core/pair"
 	"github.com/t1sk3/go-utils/stream"
 )
@@ -181,28 +180,28 @@ func TestPrimeFactors(t *testing.T) {
 	}
 }
 
-func TestFactorizeBig(t *testing.T) {
+func TestFactorsBig(t *testing.T) {
 	for n := int64(0); n <= 3000; n++ {
-		got := factorizeBig(big.NewInt(n))
+		got := stream.FromSeq2(FactorsBig(big.NewInt(n))).ToSlice()
 		want := Factorize(n)
 		if len(got) != len(want) {
-			t.Fatalf("FactorizeBig(%d) = %v, want %v", n, got, want)
+			t.Fatalf("FactorsBig(%d) = %v, want %v", n, got, want)
 		}
 		for i, f := range got {
 			if !f.First.IsInt64() || want[f.First.Int64()] != f.Second || (i > 0 && got[i-1].First.Cmp(f.First) >= 0) {
-				t.Fatalf("FactorizeBig(%d) = %v, want %v", n, got, want)
+				t.Fatalf("FactorsBig(%d) = %v, want %v", n, got, want)
 			}
 		}
 	}
 	// 2^10 * (2^89 - 1), a Mersenne prime cofactor far above 64 bits.
 	m89 := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 89), big.NewInt(1))
 	n := new(big.Int).Lsh(m89, 10)
-	got := factorizeBig(n)
+	got := stream.FromSeq2(FactorsBig(n)).ToSlice()
 	if len(got) != 2 || got[0].First.Int64() != 2 || got[0].Second != 10 || got[1].First.Cmp(m89) != 0 || got[1].Second != 1 {
-		t.Errorf("FactorizeBig(2^10 * M89) = %v", got)
+		t.Errorf("FactorsBig(2^10 * M89) = %v", got)
 	}
 	if n.Cmp(new(big.Int).Lsh(m89, 10)) != 0 {
-		t.Error("FactorizeBig modified its argument")
+		t.Error("FactorsBig modified its argument")
 	}
 }
 
@@ -234,23 +233,19 @@ func TestModInverse(t *testing.T) {
 		{3, 11, 4, true}, {10, 17, 12, true}, {6, 9, 0, false}, {1, 1, 0, true}, {3, 0, 0, false}, {3, -11, 4, true}, {-3, 11, 7, true},
 	}
 	for _, tc := range cases {
-		got, ok := optional.OfOk(ModInverse(tc.a, tc.m)).Value()
+		got, ok := ModInverse(tc.a, tc.m)
 		if ok != tc.ok || (ok && got != tc.want) {
 			t.Errorf("ModInverse(%d, %d) = (%d, %v), want (%d, %v)", tc.a, tc.m, got, ok, tc.want, tc.ok)
 		}
-	}
-	// Optional.Map method form (go-utils v0.6).
-	if got := optional.OfOk(ModInverse(int64(3), 11)).Map(func(x int64) int64 { return x * 3 % 11 }).OrZero(); got != 1 {
-		t.Errorf("ModInverse(3, 11).Map = %d", got)
 	}
 }
 
 func TestCRT(t *testing.T) {
 	check := func(rs, ms []int64, wantX, wantM int64, wantOK bool) {
 		t.Helper()
-		res, ok := crtPair(rs, ms).Value()
-		if ok != wantOK || (ok && (res.First != wantX || res.Second != wantM)) {
-			t.Errorf("CRT(%v, %v) = (%v, %v), want (%d, %d, %v)", rs, ms, res, ok, wantX, wantM, wantOK)
+		x, m, ok := CRT(rs, ms)
+		if ok != wantOK || x != wantX || m != wantM {
+			t.Errorf("CRT(%v, %v) = (%d, %d, %v), want (%d, %d, %v)", rs, ms, x, m, ok, wantX, wantM, wantOK)
 		}
 	}
 	check([]int64{2, 3, 2}, []int64{3, 5, 7}, 23, 105, true)
@@ -278,9 +273,9 @@ func TestCRT(t *testing.T) {
 				break
 			}
 		}
-		res, ok := crtPair([]int64{r1, r2}, []int64{m1, m2}).Value()
-		if ok != found || (ok && (res.First != want || res.Second != l)) {
-			t.Fatalf("CRT([%d %d], [%d %d]) = %v %v, want %d %v", r1, r2, m1, m2, res, ok, want, found)
+		x, m, ok := CRT([]int64{r1, r2}, []int64{m1, m2})
+		if ok != found || (ok && (x != want || m != l)) {
+			t.Fatalf("CRT([%d %d], [%d %d]) = %d, %d, %v, want %d %v", r1, r2, m1, m2, x, m, ok, want, found)
 		}
 	}
 }
@@ -487,7 +482,7 @@ func TestLargeInputs(t *testing.T) {
 func TestFactorsBigSequence(t *testing.T) {
 	n := big.NewInt(2 * 2 * 3 * 5 * 7)
 	seq := FactorsBig(n)
-	first := factorizeBig(n)
+	first := stream.FromSeq2(FactorsBig(n)).ToSlice()
 	for range 2 { // reusable, and safe to break out of at every position
 		for stop := 1; stop <= len(first); stop++ {
 			i := 0

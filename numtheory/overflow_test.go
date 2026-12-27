@@ -80,20 +80,20 @@ func TestAbundanceIsExact(t *testing.T) {
 // CRT must report a modulus that does not fit instead of wrapping.
 func TestCRTModulusOverflow(t *testing.T) {
 	p1, p2 := int64(4294967311), int64(4294967357) // p1*p2 > 2^63
-	if res, ok := crtPair([]int64{5, 7}, []int64{p1, p2}).Value(); ok {
-		t.Errorf("CRT with an overflowing modulus = %v, want empty", res)
+	if x, m, ok := CRT([]int64{5, 7}, []int64{p1, p2}); ok {
+		t.Errorf("CRT with an overflowing modulus = %d, %d, want not ok", x, m)
 	}
-	if _, ok := crtPair([]int8{1, 2}, []int8{16, 15}).Value(); ok { // lcm 240
-		t.Error("CRT[int8] with lcm 240 should be empty")
+	if _, _, ok := CRT([]int8{1, 2}, []int8{16, 15}); ok { // lcm 240
+		t.Error("CRT[int8] with lcm 240 should not be ok")
 	}
 	// The largest modulus that still fits keeps working.
-	res, ok := crtPair([]int8{1, 2}, []int8{9, 14}).Value() // lcm 126
-	if !ok || res.Second != 126 || res.First%9 != 1 || res.First%14 != 2 {
-		t.Errorf("CRT[int8]([1 2], [9 14]) = %v %v", res, ok)
+	x8, m8, ok := CRT([]int8{1, 2}, []int8{9, 14}) // lcm 126
+	if !ok || m8 != 126 || x8%9 != 1 || x8%14 != 2 {
+		t.Errorf("CRT[int8]([1 2], [9 14]) = %d, %d, %v", x8, m8, ok)
 	}
 	q1, q2 := int64(3037000493), int64(3037000453) // product just below 2^63
-	res64, ok := crtPair([]int64{5, 7}, []int64{q1, q2}).Value()
-	if !ok || res64.Second != q1*q2 || res64.First%q1 != 5 || res64.First%q2 != 7 {
-		t.Errorf("CRT near MaxInt64 = %v %v", res64, ok)
+	x, m, ok := CRT([]int64{5, 7}, []int64{q1, q2})
+	if !ok || m != q1*q2 || x%q1 != 5 || x%q2 != 7 {
+		t.Errorf("CRT near MaxInt64 = %d, %d, %v", x, m, ok)
 	}
 }

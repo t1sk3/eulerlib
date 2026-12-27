@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
-	"github.com/t1sk3/go-utils/core/optional"
 	"github.com/t1sk3/go-utils/stream"
 )
 
@@ -94,20 +93,20 @@ func TestNextPrevPrime(t *testing.T) {
 			t.Fatalf("NextPrime(%d) = %d, want %d", n, got, ref[i])
 		}
 		j, _ := slices.BinarySearch(ref, n)
-		prev := optional.OfOk(PrevPrime(n))
+		prev, ok := PrevPrime(n)
 		if j == 0 {
-			if prev.IsPresent() {
-				t.Fatalf("PrevPrime(%d) = %v, want empty", n, prev)
+			if ok {
+				t.Fatalf("PrevPrime(%d) = %d, want not ok", n, prev)
 			}
-		} else if prev.OrZero() != ref[j-1] {
-			t.Fatalf("PrevPrime(%d) = %v, want %d", n, prev, ref[j-1])
+		} else if !ok || prev != ref[j-1] {
+			t.Fatalf("PrevPrime(%d) = %d %v, want %d", n, prev, ok, ref[j-1])
 		}
 	}
 	if got := NextPrime(uint64(18_446_744_073_709_551_556)); got != 18_446_744_073_709_551_557 {
 		t.Errorf("NextPrime near 2^64 = %d", got)
 	}
-	if got := optional.OfOk(PrevPrime(uint64(math.MaxUint64))).OrZero(); got != 18_446_744_073_709_551_557 {
-		t.Errorf("PrevPrime(MaxUint64) = %d", got)
+	if got, ok := PrevPrime(uint64(math.MaxUint64)); !ok || got != 18_446_744_073_709_551_557 {
+		t.Errorf("PrevPrime(MaxUint64) = %d %v", got, ok)
 	}
 	mustPanic(t, "NextPrime(uint8(251))", func() { NextPrime(uint8(251)) })
 	mustPanic(t, "NextPrime(int8(127))", func() { NextPrime(int8(127)) })

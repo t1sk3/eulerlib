@@ -5,8 +5,6 @@ import (
 	"testing"
 
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
-	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/pair"
 	"github.com/t1sk3/go-utils/stream"
 )
 
@@ -69,14 +67,9 @@ func TestCollatzLengths(t *testing.T) {
 	}
 }
 
-// longest returns LongestCollatz's results as one comparable value.
-func longest[E constraints.Signed](limit E) pair.Pair[E, int] {
-	return pair.Of(LongestCollatz(limit))
-}
-
 func TestLongestCollatz(t *testing.T) {
-	if got := longest(int64(1)); got.First != 0 || got.Second != 0 {
-		t.Errorf("LongestCollatz(1) = %v", got)
+	if start, length := LongestCollatz(int64(1)); start != 0 || length != 0 {
+		t.Errorf("LongestCollatz(1) = (%d, %d), want (0, 0)", start, length)
 	}
 	for _, limit := range []int{2, 10, 100, 1000, 10_000} {
 		var bestN, bestL int
@@ -85,8 +78,8 @@ func TestLongestCollatz(t *testing.T) {
 				bestN, bestL = n, l
 			}
 		}
-		if got := longest(limit); got.First != bestN || got.Second != bestL {
-			t.Errorf("LongestCollatz(%d) = %v, want (%d, %d)", limit, got, bestN, bestL)
+		if start, length := LongestCollatz(limit); start != bestN || length != bestL {
+			t.Errorf("LongestCollatz(%d) = (%d, %d), want (%d, %d)", limit, start, length, bestN, bestL)
 		}
 	}
 }
