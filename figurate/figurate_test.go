@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
+	"github.com/t1sk3/go-utils/stream"
 )
 
 func TestNth(t *testing.T) {
@@ -84,34 +85,34 @@ func TestIsNearTypeLimits(t *testing.T) {
 }
 
 func TestStreams(t *testing.T) {
-	if got := Triangulars[int]().Limit(5).ToSlice(); !slices.Equal(got, []int{1, 3, 6, 10, 15}) {
+	if got := stream.FromSeq(Triangulars[int]()).Limit(5).ToSlice(); !slices.Equal(got, []int{1, 3, 6, 10, 15}) {
 		t.Errorf("Triangulars = %v", got)
 	}
-	if got := Squares[int]().Limit(5).ToSlice(); !slices.Equal(got, []int{1, 4, 9, 16, 25}) {
+	if got := stream.FromSeq(Squares[int]()).Limit(5).ToSlice(); !slices.Equal(got, []int{1, 4, 9, 16, 25}) {
 		t.Errorf("Squares = %v", got)
 	}
-	if got := Pentagonals[int]().Limit(5).ToSlice(); !slices.Equal(got, []int{1, 5, 12, 22, 35}) {
+	if got := stream.FromSeq(Pentagonals[int]()).Limit(5).ToSlice(); !slices.Equal(got, []int{1, 5, 12, 22, 35}) {
 		t.Errorf("Pentagonals = %v", got)
 	}
-	if got := Hexagonals[int]().Limit(5).ToSlice(); !slices.Equal(got, []int{1, 6, 15, 28, 45}) {
+	if got := stream.FromSeq(Hexagonals[int]()).Limit(5).ToSlice(); !slices.Equal(got, []int{1, 6, 15, 28, 45}) {
 		t.Errorf("Hexagonals = %v", got)
 	}
 	for s := 3; s <= 9; s++ {
-		for i, v := range Polygonals(s).Limit(100).ToSlice() {
+		for i, v := range stream.FromSeq(Polygonals(s)).Limit(100).ToSlice() {
 			if v != NthPolygonal(s, i+1) {
 				t.Fatalf("Polygonals(%d)[%d] = %d", s, i, v)
 			}
 		}
 	}
 	// Streams stop before overflowing.
-	got := Triangulars[uint8]().ToSlice()
+	got := slices.Collect(Triangulars[uint8]())
 	if got[len(got)-1] != 253 || len(got) != 22 {
 		t.Errorf("Triangulars[uint8] = %v", got)
 	}
-	if got := Squares[int8]().FindLast().OrZero(); got != 121 {
+	if got := stream.FromSeq(Squares[int8]()).FindLast().OrZero(); got != 121 {
 		t.Errorf("last int8 square = %d", got)
 	}
-	if got := Squares[uint16]().FindLast().OrZero(); got != 255*255 {
+	if got := stream.FromSeq(Squares[uint16]()).FindLast().OrZero(); got != 255*255 {
 		t.Errorf("last uint16 square = %d", got)
 	}
 	testutil.Reusable(t, Hexagonals[int](), 50)
@@ -145,7 +146,7 @@ func TestEuler45(t *testing.T) {
 		}
 	}
 	want := brute()
-	got := Hexagonals[int64]().Filter(IsPentagonal[int64]).Skip(2).FindFirst().OrZero()
+	got := stream.FromSeq(Hexagonals[int64]()).Filter(IsPentagonal[int64]).Skip(2).FindFirst().OrZero()
 	if got != want {
 		t.Errorf("Euler #45: %d, brute force %d", got, want)
 	}

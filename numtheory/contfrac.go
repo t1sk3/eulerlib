@@ -6,8 +6,6 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/optional"
-	"github.com/t1sk3/go-utils/core/pair"
 )
 
 // SqrtContinuedFraction returns the continued fraction of √n as its
@@ -107,14 +105,14 @@ func Convergents[E constraints.Integer](terms iter.Seq[E]) iter.Seq2[*big.Int, *
 
 // Pell returns the fundamental solution of Pell's equation x² - d·y² = 1:
 // the solution (x, y) in positive integers with the smallest x (Project
-// Euler #66). It returns an empty Optional if there is none, which is when
-// d <= 0 or d is a perfect square.
+// Euler #66). ok is false if there is none, which is when d <= 0 or d is a
+// perfect square.
 //
 // The solution is found among the convergents of √d. Every other solution
 // (x', y') follows from x' + y'√d = (x + y√d)^k.
-func Pell[E constraints.Integer](d E) optional.Optional[pair.Pair[*big.Int, *big.Int]] {
+func Pell[E constraints.Integer](d E) (x, y *big.Int, ok bool) {
 	if d <= 0 || IsSquare(d) {
-		return optional.Empty[pair.Pair[*big.Int, *big.Int]]()
+		return nil, nil, false
 	}
 	bd := new(big.Int).SetUint64(uint64(d))
 	one := big.NewInt(1)
@@ -123,7 +121,7 @@ func Pell[E constraints.Integer](d E) optional.Optional[pair.Pair[*big.Int, *big
 		lhs.Mul(x, x)
 		lhs.Sub(lhs, t.Mul(y, y).Mul(t, bd))
 		if lhs.Cmp(one) == 0 {
-			return optional.Of(pair.Of(x, y))
+			return x, y, true
 		}
 	}
 	panic("unreachable: √d has an infinite continued fraction")

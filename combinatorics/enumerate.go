@@ -1,9 +1,8 @@
 package combinatorics
 
 import (
+	"iter"
 	"slices"
-
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // KPermutations returns every ordered selection of k distinct positions of
@@ -12,8 +11,8 @@ import (
 // [c b]. Positions are selected, so equal elements are not merged. It
 // yields one empty slice for k == 0 and nothing for k < 0 or
 // k > len(items). items is not modified.
-func KPermutations[E any](items []E, k int) stream.Stream[[]E] {
-	return stream.FromSeq(func(yield func([]E) bool) {
+func KPermutations[E any](items []E, k int) iter.Seq[[]E] {
+	return func(yield func([]E) bool) {
 		a := slices.Clone(items)
 		n := len(a)
 		if k < 0 || k > n {
@@ -47,7 +46,7 @@ func KPermutations[E any](items []E, k int) stream.Stream[[]E] {
 			return true
 		}
 		rec()
-	})
+	}
 }
 
 // CombinationsWithReplacement returns every k-element multiset of items:
@@ -56,8 +55,8 @@ func KPermutations[E any](items []E, k int) stream.Stream[[]E] {
 // indexes. CombinationsWithReplacement([a b], 2) yields [a a], [a b],
 // [b b]. It yields one empty slice for k == 0, and nothing for k < 0 or
 // when items is empty and k > 0. items is not modified.
-func CombinationsWithReplacement[E any](items []E, k int) stream.Stream[[]E] {
-	return stream.FromSeq(func(yield func([]E) bool) {
+func CombinationsWithReplacement[E any](items []E, k int) iter.Seq[[]E] {
+	return func(yield func([]E) bool) {
 		a := slices.Clone(items)
 		n := len(a)
 		if k < 0 || (n == 0 && k > 0) {
@@ -86,7 +85,7 @@ func CombinationsWithReplacement[E any](items []E, k int) stream.Stream[[]E] {
 				idx[j] = v
 			}
 		}
-	})
+	}
 }
 
 // Partitions returns every way to write n as a sum of positive integers,
@@ -94,8 +93,8 @@ func CombinationsWithReplacement[E any](items []E, k int) stream.Stream[[]E] {
 // in reverse lexicographic order: Partitions(4) yields [4], [3 1], [2 2],
 // [2 1 1], [1 1 1 1]. There are Partition(n) of them. It yields one empty
 // slice for n == 0 and nothing for n < 0.
-func Partitions(n int) stream.Stream[[]int] {
-	return stream.FromSeq(func(yield func([]int) bool) {
+func Partitions(n int) iter.Seq[[]int] {
+	return func(yield func([]int) bool) {
 		if n < 0 {
 			return
 		}
@@ -125,5 +124,5 @@ func Partitions(n int) stream.Stream[[]int] {
 			}
 			a = append(a, rest)
 		}
-	})
+	}
 }

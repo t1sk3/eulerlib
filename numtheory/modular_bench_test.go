@@ -18,6 +18,6 @@ func BenchmarkMulModNegative(b *testing.B) {
 
 func BenchmarkMultiplicativeOrder(b *testing.B) {
 	for i := int64(0); b.Loop(); i++ {
-		sinkInt64 = MultiplicativeOrder(10, 1_000_003+2*(i&63)).OrElse(0)
+		sinkInt64, _ = MultiplicativeOrder(10, 1_000_003+2*(i&63))
 	}
 }

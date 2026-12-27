@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/t1sk3/go-utils/core/constraints"
 )
 
 func TestScatter2DBasic(t *testing.T) {
@@ -13,9 +15,9 @@ func TestScatter2DBasic(t *testing.T) {
 		{X: 2, Y: 4},
 		{X: 3, Y: 9, Label: "C"},
 	}
-	html, err := Scatter2D(pts, "", WithTitle("y = x^2"), WithXLabel("x"), WithYLabel("y"))
+	html, err := scatter2D(pts, WithTitle("y = x^2"), WithXLabel("x"), WithYLabel("y"))
 	if err != nil {
-		t.Fatalf("Scatter2D returned error: %v", err)
+		t.Fatalf("WriteScatter2D returned error: %v", err)
 	}
 
 	if !strings.Contains(html, "<html") {
@@ -41,36 +43,36 @@ func TestScatter2DBasic(t *testing.T) {
 	}
 }
 
-func TestScatter2DWritesFile(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "out.html")
-	pts := []Point2D[float64]{{X: 0, Y: 0}, {X: 1, Y: 1}}
-
-	html, err := Scatter2D(pts, path)
-	if err != nil {
-		t.Fatalf("Scatter2D returned error: %v", err)
+func TestSaveScatter2D(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "out.html")
+	if err := SaveScatter2D(path, []Point2D[float64]{{X: 0, Y: 0}, {X: 1, Y: 1}}, WithTitle("saved")); err != nil {
+		t.Fatalf("SaveScatter2D returned error: %v", err)
 	}
-
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("expected file to be written: %v", err)
 	}
-	if string(data) != html {
-		t.Fatalf("file content does not match returned HTML string")
+	for _, want := range []string{"<html", "saved", "</html>"} {
+		if !strings.Contains(string(data), want) {
+			t.Errorf("expected %q in the file", want)
+		}
 	}
 }
 
-func TestScatter2DEmptyPath(t *testing.T) {
-	pts := []Point2D[int]{{X: 0, Y: 0}}
-	if _, err := Scatter2D(pts, ""); err != nil {
-		t.Fatalf("Scatter2D returned error: %v", err)
+func TestSaveScatterInvalidPath(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "missing-dir", "out.html")
+	if err := SaveScatter2D(path, []Point2D[int]{{X: 1, Y: 1}}); err == nil {
+		t.Error("SaveScatter2D into a nonexistent directory should fail")
+	}
+	if err := SaveScatter3D(path, []Point3D[int]{{X: 1, Y: 1, Z: 1}}); err == nil {
+		t.Error("SaveScatter3D into a nonexistent directory should fail")
 	}
 }
 
 func TestScatter2DEmptyPoints(t *testing.T) {
-	html, err := Scatter2D([]Point2D[int]{}, "")
+	html, err := scatter2D([]Point2D[int]{})
 	if err != nil {
-		t.Fatalf("Scatter2D returned error: %v", err)
+		t.Fatalf("WriteScatter2D returned error: %v", err)
 	}
 	if !strings.Contains(html, "<html") {
 		t.Fatalf("expected a valid HTML document even with no points")
@@ -79,14 +81,14 @@ func TestScatter2DEmptyPoints(t *testing.T) {
 
 func TestScatter2DCustomOptions(t *testing.T) {
 	pts := []Point2D[int]{{X: 1, Y: 2}}
-	html, err := Scatter2D(pts, "",
+	html, err := scatter2D(pts,
 		WithSize(400, 300),
 		WithPointSize(20),
 		WithColor("#ff0000"),
 		WithTheme("vintage"),
 	)
 	if err != nil {
-		t.Fatalf("Scatter2D returned error: %v", err)
+		t.Fatalf("WriteScatter2D returned error: %v", err)
 	}
 	for _, want := range []string{"400px", "300px", "#ff0000", "themes/vintage.js"} {
 		if !strings.Contains(html, want) {
@@ -101,9 +103,9 @@ func TestScatter3DBasic(t *testing.T) {
 		{X: 0, Y: 1, Z: 0, Label: "B"},
 		{X: 0, Y: 0, Z: 1, Label: "C"},
 	}
-	html, err := Scatter3D(pts, "", WithTitle("unit points"), WithXLabel("lat"), WithYLabel("lon"), WithZLabel("alt"))
+	html, err := scatter3D(pts, WithTitle("unit points"), WithXLabel("lat"), WithYLabel("lon"), WithZLabel("alt"))
 	if err != nil {
-		t.Fatalf("Scatter3D returned error: %v", err)
+		t.Fatalf("WriteScatter3D returned error: %v", err)
 	}
 	if !strings.Contains(html, "<html") {
 		t.Fatalf("output does not look like a full HTML document")
@@ -118,13 +120,10 @@ func TestScatter3DBasic(t *testing.T) {
 	}
 }
 
-func TestScatter3DWritesFile(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "out3d.html")
-	pts := []Point3D[int]{{X: 1, Y: 2, Z: 3}}
-
-	if _, err := Scatter3D(pts, path); err != nil {
-		t.Fatalf("Scatter3D returned error: %v", err)
+func TestSaveScatter3D(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "out3d.html")
+	if err := SaveScatter3D(path, []Point3D[int]{{X: 1, Y: 2, Z: 3}}); err != nil {
+		t.Fatalf("SaveScatter3D returned error: %v", err)
 	}
 	if _, err := os.Stat(path); err != nil {
 		t.Fatalf("expected file to be written: %v", err)
@@ -132,9 +131,9 @@ func TestScatter3DWritesFile(t *testing.T) {
 }
 
 func TestScatter3DEmptyPoints(t *testing.T) {
-	html, err := Scatter3D([]Point3D[int]{}, "")
+	html, err := scatter3D([]Point3D[int]{})
 	if err != nil {
-		t.Fatalf("Scatter3D returned error: %v", err)
+		t.Fatalf("WriteScatter3D returned error: %v", err)
 	}
 	if !strings.Contains(html, "<html") {
 		t.Fatalf("expected a valid HTML document even with no points")
@@ -143,9 +142,9 @@ func TestScatter3DEmptyPoints(t *testing.T) {
 
 func TestScatter3DCustomOptions(t *testing.T) {
 	pts := []Point3D[int]{{X: 1, Y: 2, Z: 3}}
-	html, err := Scatter3D(pts, "", WithSize(500, 400), WithPointSize(15), WithColor("#00ff00"))
+	html, err := scatter3D(pts, WithSize(500, 400), WithPointSize(15), WithColor("#00ff00"))
 	if err != nil {
-		t.Fatalf("Scatter3D returned error: %v", err)
+		t.Fatalf("WriteScatter3D returned error: %v", err)
 	}
 	for _, want := range []string{"500px", "400px", "#00ff00"} {
 		if !strings.Contains(html, want) {
@@ -158,22 +157,35 @@ func TestScatter3DCustomOptions(t *testing.T) {
 // labels must survive rendering unchanged, and invalid UTF-8 must not make
 // rendering fail (it is replaced with U+FFFD).
 func TestScatterUnicodeLabels(t *testing.T) {
-	html, err := Scatter2D([]Point2D[int]{{X: 1, Y: 1, Label: "φ(n)"}, {X: 2, Y: 2, Label: "bad\xffx"}}, "", WithTitle("Σ φ"))
+	html, err := scatter2D([]Point2D[int]{{X: 1, Y: 1, Label: "φ(n)"}, {X: 2, Y: 2, Label: "bad\xffx"}}, WithTitle("Σ φ"))
 	if err != nil {
-		t.Fatalf("Scatter2D returned error: %v", err)
+		t.Fatalf("WriteScatter2D returned error: %v", err)
 	}
 	for _, want := range []string{`"φ(n)"`, `"bad` + "�" + `x"`, "Σ φ"} {
 		if !strings.Contains(html, want) {
 			t.Errorf("expected %q in output", want)
 		}
 	}
-	html, err = Scatter3D([]Point3D[int]{{X: 1, Y: 1, Z: 1, Label: "φ(n)"}, {X: 2, Y: 2, Z: 2, Label: "bad\xffx"}}, "")
+	html, err = scatter3D([]Point3D[int]{{X: 1, Y: 1, Z: 1, Label: "φ(n)"}, {X: 2, Y: 2, Z: 2, Label: "bad\xffx"}})
 	if err != nil {
-		t.Fatalf("Scatter3D returned error: %v", err)
+		t.Fatalf("WriteScatter3D returned error: %v", err)
 	}
 	for _, want := range []string{`"φ(n)"`, `"bad` + "�" + `x"`} {
 		if !strings.Contains(html, want) {
 			t.Errorf("expected %q in output", want)
 		}
 	}
+}
+
+// scatter2D and scatter3D render into a string.
+func scatter2D[E constraints.Number](points []Point2D[E], opts ...Option) (string, error) {
+	var b strings.Builder
+	err := WriteScatter2D(&b, points, opts...)
+	return b.String(), err
+}
+
+func scatter3D[E constraints.Number](points []Point3D[E], opts ...Option) (string, error) {
+	var b strings.Builder
+	err := WriteScatter3D(&b, points, opts...)
+	return b.String(), err
 }

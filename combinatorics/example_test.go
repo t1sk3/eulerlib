@@ -2,6 +2,7 @@ package combinatorics_test
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/t1sk3/eulerlib/v5/combinatorics"
 	"github.com/t1sk3/eulerlib/v5/digits"
@@ -9,8 +10,8 @@ import (
 
 func Example() {
 	fmt.Println(combinatorics.Factorial(10), combinatorics.Binomial(40, 20))
-	fmt.Println(combinatorics.LexPermutations([]int{1, 1, 2}).ToSlice())
-	fmt.Println(combinatorics.Combinations([]string{"a", "b", "c"}, 2).ToSlice())
+	fmt.Println(slices.Collect(combinatorics.LexPermutations([]int{1, 1, 2})))
+	fmt.Println(slices.Collect(combinatorics.Combinations([]string{"a", "b", "c"}, 2)))
 	fmt.Println(combinatorics.Partition(100))
 	// Output:
 	// 3628800 137846528820
