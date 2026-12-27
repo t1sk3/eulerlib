@@ -17,13 +17,13 @@ func distinct(fs []uint64) []uint64 {
 }
 
 // MultiplicativeOrder returns the multiplicative order of a modulo m: the
-// smallest k >= 1 with a^k ≡ 1 (mod m). ok is false if no such k
-// exists, which is when a and m are not coprime, or m <= 0. The
-// order modulo 1 is 1.
+// smallest k >= 1 with a^k ≡ 1 (mod m). ok is false if no such k exists,
+// which is when a and m are not coprime, or m <= 0. The order modulo 1
+// is 1.
 //
 // It factorizes φ(m) and strips prime factors from it, so it is fast for
 // every 64-bit modulus.
-func MultiplicativeOrder[E constraints.Integer](a, m E) (E, bool) {
+func MultiplicativeOrder[E constraints.Integer](a, m E) (k E, ok bool) {
 	if m <= 0 {
 		return 0, false
 	}
@@ -113,9 +113,9 @@ func Jacobi[E constraints.Integer](a, n E) int {
 
 // ModSqrt returns a square root of a modulo the prime p: the smaller of
 // the two x in [0, p) with x² ≡ a (mod p), found with the Tonelli–Shanks
-// algorithm. ok is false if a is not a square modulo p.
-// It panics if p is not prime.
-func ModSqrt[E constraints.Integer](a, p E) (E, bool) {
+// algorithm. ok is false if a is not a square modulo p. It panics if p is
+// not prime.
+func ModSqrt[E constraints.Integer](a, p E) (root E, ok bool) {
 	if p < 2 || !mathx.IsPrime(uint64(p)) {
 		panic("numtheory: ModSqrt needs a prime modulus")
 	}

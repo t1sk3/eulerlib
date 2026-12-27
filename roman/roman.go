@@ -68,11 +68,12 @@ var ErrSyntax = errors.New("roman: invalid numeral")
 // left to right, except that a symbol standing directly before a larger
 // one is subtracted from it. Upper case only.
 //
-// It returns an error wrapping ErrSyntax if s is empty, contains another character, or is
-// out of order: only the six standard subtractive pairs (IV, IX, XL, XC,
-// CD, CM) are accepted, the values must not increase otherwise, and what
-// follows a pair must be smaller than the symbol it subtracted (so "IXI"
-// and "XLX" are errors). It does not limit how often a symbol repeats.
+// It returns an error wrapping ErrSyntax if s is empty, contains another
+// character, or is out of order: only the six standard subtractive pairs
+// (IV, IX, XL, XC, CD, CM) are accepted, the values must not increase
+// otherwise, and what follows a pair must be smaller than the symbol it
+// subtracted (so "IXI" and "XLX" are errors). It does not limit how often a
+// symbol repeats.
 func Parse(s string) (int, error) {
 	if s == "" {
 		return 0, fmt.Errorf("%w: empty string", ErrSyntax)

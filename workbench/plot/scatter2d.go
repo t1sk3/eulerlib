@@ -10,9 +10,9 @@ import (
 )
 
 // WriteScatter2D renders points as an interactive HTML scatter plot,
-// built with Apache ECharts, and writes the HTML document to w. Open
-// it in a browser to hover a point for its coordinates and label, drag the bottom
-// slider (or scroll) to zoom, and pan around.
+// built with Apache ECharts, and writes the HTML document to w. Open it in
+// a browser to hover a point for its coordinates and label, drag the
+// bottom slider (or scroll) to zoom, and pan around.
 //
 // Each point may carry an optional Label, drawn as a caption next to its
 // marker; leave it empty to plot a bare point (it still shows its

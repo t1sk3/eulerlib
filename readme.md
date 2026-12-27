@@ -14,7 +14,7 @@ It requires Go 1.27 or later.
 fmt.Println(primes.IsPrime(uint64(18446744073709551557))) // the largest 64-bit prime
 fmt.Println(numtheory.Factorize(int64(360)))
 fmt.Println(primes.Pi(int64(10_000_000_000))) // primes below 10^10, without enumerating them
-fmt.Println(primes.AllStream[int]().Filter(digits.IsPalindrome[int]).Limit(8).ToSlice())
+fmt.Println(stream.FromSeq(primes.All[int]()).Filter(digits.IsPalindrome[int]).Limit(8).ToSlice())
 // Output:
 // true
 // map[2:3 3:2 5:1]
@@ -22,7 +22,7 @@ fmt.Println(primes.AllStream[int]().Filter(digits.IsPalindrome[int]).Limit(8).To
 // [2 3 5 7 11 101 131 151]
 ```
 
-The imports are `github.com/t1sk3/eulerlib/v5/{digits,numtheory,primes}`. Every package has runnable examples on [pkg.go.dev](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5).
+The imports are `github.com/t1sk3/eulerlib/v5/{digits,numtheory,primes}` and `github.com/t1sk3/go-utils/stream`. Every package has runnable examples on [pkg.go.dev](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5).
 
 ## Packages
 
@@ -62,14 +62,14 @@ for p, e := range numtheory.Factors(360) {
 fmt.Println(maps.Collect(numtheory.Factors(360)))
 ```
 
-Each function that generates a sequence has a companion with the suffix `Stream` that returns a [go-utils](https://pkg.go.dev/github.com/t1sk3/go-utils/stream) `stream.Stream`, for when you want `Filter`, `Map`, `Limit` and the rest:
+When you want `Filter`, `Map`, `Limit` and the rest, wrap an iterator in a [go-utils](https://pkg.go.dev/github.com/t1sk3/go-utils/stream) stream with `stream.FromSeq`:
 
 ```go
-fmt.Println(primes.AllStream[int]().TakeWhile(stream.LessThan(30)).ToSlice())
-fmt.Println(fibonacci.AllStream[uint8]().FindLast().OrZero()) // the largest that fits
+fmt.Println(stream.FromSeq(primes.All[int]()).TakeWhile(stream.LessThan(30)).ToSlice())
+fmt.Println(stream.FromSeq(fibonacci.All[uint8]()).FindLast().OrZero()) // the largest that fits
 ```
 
-The `Stream` variants of `AmicablePairs` and `Farey` yield `pair.Pair` values.
+For an `iter.Seq2`, such as `Factors` or `Farey`, `stream.FromSeq2` gives a stream of `pair.Pair` values.
 
 Functions that may have no result return `(value, ok)`, as a map lookup does. `optional.OfOk` turns that into a go-utils `Optional`:
 
@@ -138,10 +138,10 @@ eulerlib follows [semantic versioning](https://semver.org/). Within v5, exported
 
 **Why it is already at v5.** eulerlib's early releases were tagged before the project followed the rules Go modules use for versions. Some v1 tags were not complete version numbers. Two v2 tags had the wrong module path, and the v2 patch releases were tagged out of order. v3 and v4 came 11 days apart while the API settled. v5 follows go-utils v0.9.0, which moved the types eulerlib's API uses to new import paths, and drops the deprecated workbench wrappers. The major version number is therefore higher than the amount of change behind it. Every release follows the checklist in [CONTRIBUTING.md](CONTRIBUTING.md), and CI rejects incompatible API changes. [CHANGELOG.md](CHANGELOG.md#before-v300) has the details.
 
-The public API uses types from [go-utils](https://github.com/t1sk3/go-utils): `stream.Stream` (returned by the `...Stream` functions) from `github.com/t1sk3/go-utils/stream`, `pair.Pair` and the type constraints from `github.com/t1sk3/go-utils/core`, and `vector.Vec2`/`Vec3` from `github.com/t1sk3/go-utils/geometry`. go-utils is at v0, and under semantic versioning a v0 module may change incompatibly in any release. What that means for you:
+The public API uses types from [go-utils](https://github.com/t1sk3/go-utils): `stream.Collector` (returned by `numtheory.Product`, `GcdOf` and `LcmOf` and by `digits.SumOf`) from `github.com/t1sk3/go-utils/stream`, the type constraints from `github.com/t1sk3/go-utils/core`, and `vector.Vec2`/`Vec3` from `github.com/t1sk3/go-utils/geometry`. go-utils is at v0, and under semantic versioning a v0 module may change incompatibly in any release. What that means for you:
 
 - eulerlib requires go-utils v0.9.0, core v0.1.0 and geometry v0.1.0. If your module requires a newer go-utils, Go uses that version for eulerlib too. If that release changed something eulerlib uses, eulerlib stops compiling until eulerlib is updated.
-- The methods you call on a returned `Stream` belong to go-utils. When eulerlib moves to a newer go-utils, those methods can change even though eulerlib's own signatures stay the same. This happened in v3.1.0, where go-utils v0.6 turned `stream.Map` and similar functions into methods. The changelog lists every go-utils upgrade.
+- The methods you call on a stream made with `stream.FromSeq`, or on a returned `vector.Vec2`, belong to go-utils. When eulerlib moves to a newer go-utils, those methods can change even though eulerlib's own signatures stay the same. This happened in v3.1.0, where go-utils v0.6 turned `stream.Map` and similar functions into methods. The changelog lists every go-utils upgrade.
 
 These go-utils modules are eulerlib's only dependencies.
 

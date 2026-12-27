@@ -10,9 +10,9 @@ import (
 )
 
 // WriteScatter3D renders points as an interactive HTML 3D scatter plot,
-// built with Apache ECharts' GL extension, and writes the HTML document to w. Open
-// it in a browser to drag to orbit the view, scroll to zoom, and hover a point
-// for its coordinates and label.
+// built with Apache ECharts' GL extension, and writes the HTML document to
+// w. Open it in a browser to drag to orbit the view, scroll to zoom, and
+// hover a point for its coordinates and label.
 //
 // Each point may carry an optional Label, drawn as a caption next to its
 // marker; leave it empty to plot a bare point (it still shows its

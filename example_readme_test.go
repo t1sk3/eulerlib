@@ -25,7 +25,7 @@ func Example_readmeQuickStart() {
 	fmt.Println(primes.IsPrime(uint64(18446744073709551557))) // the largest 64-bit prime
 	fmt.Println(numtheory.Factorize(int64(360)))
 	fmt.Println(primes.Pi(int64(10_000_000_000))) // primes below 10^10, without enumerating them
-	fmt.Println(primes.AllStream[int]().Filter(digits.IsPalindrome[int]).Limit(8).ToSlice())
+	fmt.Println(stream.FromSeq(primes.All[int]()).Filter(digits.IsPalindrome[int]).Limit(8).ToSlice())
 	// Output:
 	// true
 	// map[2:3 3:2 5:1]
@@ -46,8 +46,8 @@ func Example_readmeIterators() {
 	}
 	fmt.Println(maps.Collect(numtheory.Factors(360)))
 
-	fmt.Println(primes.AllStream[int]().TakeWhile(stream.LessThan(30)).ToSlice())
-	fmt.Println(fibonacci.AllStream[uint8]().FindLast().OrZero()) // the largest that fits
+	fmt.Println(stream.FromSeq(primes.All[int]()).TakeWhile(stream.LessThan(30)).ToSlice())
+	fmt.Println(stream.FromSeq(fibonacci.All[uint8]()).FindLast().OrZero()) // the largest that fits
 
 	inv, ok := numtheory.ModInverse(3, 11)
 	fmt.Println(inv, ok)

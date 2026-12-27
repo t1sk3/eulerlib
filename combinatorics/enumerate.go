@@ -3,8 +3,6 @@ package combinatorics
 import (
 	"iter"
 	"slices"
-
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // KPermutations returns every ordered selection of k distinct positions of
@@ -51,11 +49,6 @@ func KPermutations[E any](items []E, k int) iter.Seq[[]E] {
 	}
 }
 
-// KPermutationsStream is KPermutations as a go-utils Stream.
-func KPermutationsStream[E any](items []E, k int) stream.Stream[[]E] {
-	return stream.FromSeq(KPermutations[E](items, k))
-}
-
 // CombinationsWithReplacement returns every k-element multiset of items:
 // selections where a position may be picked more than once and order does
 // not matter, C(n+k-1, k) of them, in lexicographic order of their
@@ -95,11 +88,6 @@ func CombinationsWithReplacement[E any](items []E, k int) iter.Seq[[]E] {
 	}
 }
 
-// CombinationsWithReplacementStream is CombinationsWithReplacement as a go-utils Stream.
-func CombinationsWithReplacementStream[E any](items []E, k int) stream.Stream[[]E] {
-	return stream.FromSeq(CombinationsWithReplacement[E](items, k))
-}
-
 // Partitions returns every way to write n as a sum of positive integers,
 // ignoring order, each as a slice of parts in descending order. They come
 // in reverse lexicographic order: Partitions(4) yields [4], [3 1], [2 2],
@@ -137,9 +125,4 @@ func Partitions(n int) iter.Seq[[]int] {
 			a = append(a, rest)
 		}
 	}
-}
-
-// PartitionsStream is Partitions as a go-utils Stream.
-func PartitionsStream(n int) stream.Stream[[]int] {
-	return stream.FromSeq(Partitions(n))
 }

@@ -97,20 +97,20 @@ func TestPredicates(t *testing.T) {
 }
 
 func TestAmicablePairs(t *testing.T) {
-	got := AmicablePairsStream(10_000).ToSlice()
+	got := stream.FromSeq2(AmicablePairs(10_000)).ToSlice()
 	want := []pair.Pair[int, int]{pair.Of(220, 284), pair.Of(1184, 1210), pair.Of(2620, 2924), pair.Of(5020, 5564), pair.Of(6232, 6368)}
 	if !slices.Equal(got, want) {
-		t.Fatalf("AmicablePairsStream(10000) = %v", got)
+		t.Fatalf("AmicablePairs(10000) = %v", got)
 	}
 	// Both members must be below the limit.
-	if got := AmicablePairsStream(284).ToSlice(); len(got) != 0 {
-		t.Errorf("AmicablePairsStream(284) = %v, want none (284 is not < 284)", got)
+	if got := stream.FromSeq2(AmicablePairs(284)).ToSlice(); len(got) != 0 {
+		t.Errorf("AmicablePairs(284) = %v, want none (284 is not < 284)", got)
 	}
-	if got := AmicablePairsStream(285).ToSlice(); !slices.Equal(got, want[:1]) {
-		t.Errorf("AmicablePairsStream(285) = %v", got)
+	if got := stream.FromSeq2(AmicablePairs(285)).ToSlice(); !slices.Equal(got, want[:1]) {
+		t.Errorf("AmicablePairs(285) = %v", got)
 	}
-	testutil.Reusable(t, AmicablePairsStream(10_000), -1)
-	testutil.EarlyExit(t, AmicablePairsStream(10_000), 2)
+	testutil.Reusable(t, stream.FromSeq2(AmicablePairs(10_000)).All(), -1)
+	testutil.EarlyExit(t, stream.FromSeq2(AmicablePairs(10_000)).All(), 2)
 }
 
 func TestFactors(t *testing.T) {

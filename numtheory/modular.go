@@ -74,7 +74,7 @@ func ExtGcd[E constraints.Signed](a, b E) (g, x, y E) {
 // ModInverse returns the inverse of a modulo m: the x in [0, |m|) with
 // a*x ≡ 1 (mod m). ok is false if a and m are not coprime (so no inverse
 // exists) or m is 0.
-func ModInverse[E constraints.Signed](a, m E) (E, bool) {
+func ModInverse[E constraints.Signed](a, m E) (x E, ok bool) {
 	if m == 0 {
 		return 0, false
 	}

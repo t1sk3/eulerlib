@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/t1sk3/eulerlib/v5/figurate"
+	"github.com/t1sk3/go-utils/stream"
 )
 
 func Example() {
@@ -28,6 +29,6 @@ func Example() {
 // Project Euler #45: the next triangular number after 40755 that is also
 // pentagonal and hexagonal (every hexagonal number is triangular).
 func Example_euler45() {
-	fmt.Println(figurate.HexagonalsStream[int64]().Filter(figurate.IsPentagonal[int64]).Skip(2).FindFirst().OrZero())
+	fmt.Println(stream.FromSeq(figurate.Hexagonals[int64]()).Filter(figurate.IsPentagonal[int64]).Skip(2).FindFirst().OrZero())
 	// Output: 1533776805
 }

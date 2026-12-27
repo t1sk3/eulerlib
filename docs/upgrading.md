@@ -19,9 +19,9 @@ v5 returns standard iterators and `(value, ok)` results where v4 returned go-uti
 
    | v4 | v5 |
    |---|---|
-   | a function returning `stream.Stream`, such as `primes.All` or `combinatorics.Permutations` | add the suffix `Stream` (`primes.AllStream`), or keep the name and `range` over the iterator |
-   | `s := sv.Stream()` (`*primes.Sieve`) | `s := sv.AllStream()` |
-   | `for _, p := range sequences.Farey(n).ToSlice()` | `for a, b := range sequences.Farey(n)` (also `numtheory.AmicablePairs`) |
+   | a function returning `stream.Stream`, such as `primes.All` or `combinatorics.Permutations` | `range` over it directly, or wrap it: `stream.FromSeq(primes.All[int]())` |
+   | `s := sv.Stream()` (`*primes.Sieve`) | `s := stream.FromSeq(sv.All())` |
+   | `for _, p := range sequences.Farey(n).ToSlice()` | `for a, b := range sequences.Farey(n)` (also `numtheory.AmicablePairs`); as a stream of pairs, `stream.FromSeq2(sequences.Farey(n))` |
    | `primes.PrevPrime(n)`, `numtheory.ModInverse(a, m)`, `ModSqrt`, `MultiplicativeOrder`, `figurate.PolygonalIndex` as `Optional` | `v, ok := ...`; or `optional.OfOk(...)` to keep the `Optional` |
    | `numtheory.CRT(rs, ms)` as `Optional` of a pair | `x, m, ok := numtheory.CRT(rs, ms)` |
    | `numtheory.Pell(d)` | `x, y, ok := numtheory.Pell(d)` |

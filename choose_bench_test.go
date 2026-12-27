@@ -12,6 +12,7 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/numtheory"
 	"github.com/t1sk3/eulerlib/v5/primes"
+	"github.com/t1sk3/go-utils/stream"
 )
 
 var (
@@ -84,7 +85,7 @@ func BenchmarkPrimesInWindowAt1e12(b *testing.B) {
 	})
 	b.Run("Between", func(b *testing.B) {
 		for b.Loop() {
-			sinkInt = primes.BetweenStream[int64](lo, lo+width).Count()
+			sinkInt = stream.FromSeq(primes.Between[int64](lo, lo+width)).Count()
 		}
 	})
 }

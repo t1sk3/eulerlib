@@ -4,8 +4,6 @@ import (
 	"iter"
 
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/pair"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // Farey returns the Farey sequence of order n: every fraction a/b in
@@ -34,9 +32,4 @@ func Farey[E constraints.Integer](n E) iter.Seq2[E, E] {
 			}
 		}
 	}
-}
-
-// FareyStream is Farey as a go-utils Stream of pairs.
-func FareyStream[E constraints.Integer](n E) stream.Stream[pair.Pair[E, E]] {
-	return stream.FromSeq2(Farey[E](n))
 }

@@ -2,6 +2,8 @@
 
 Every exported function, by package, in one line each. The doc comments on [pkg.go.dev](https://pkg.go.dev/github.com/t1sk3/eulerlib/v5) are the full reference: they state each function's edge cases, panics and overflow behaviour, and most packages have runnable examples. For what is exact and what wraps, see [Overflow and exactness](../readme.md#overflow-and-exactness) in the readme.
 
+Sequences are standard iterators, `iter.Seq` or `iter.Seq2`. Wrap one with go-utils' `stream.FromSeq` or `stream.FromSeq2` to filter, map or limit it.
+
 ## Primes — `primes`
 
 | Function | Description |
@@ -9,10 +11,9 @@ Every exported function, by package, in one line each. The doc comments on [pkg.
 | `IsPrime(n)` | Deterministic Miller–Rabin: exact for every value of every integer type |
 | `NextPrime(n)` / `PrevPrime(n)` | Smallest prime > n (panics if it doesn't fit in E) / largest prime < n as `(p, ok)` |
 | `All[E]()`, `From(n)`, `Between(lo, hi)` | `iter.Seq` of primes (segmented sieve; Miller–Rabin above 2^48) |
-| `AllStream[E]()`, `FromStream(n)`, `BetweenStream(lo, hi)` | The same as go-utils streams |
 | `UpTo(n)`, `First[E](n)` | Primes ≤ n / the first n primes, as slices |
 | `Count(lo, hi)`, `Sum(lo, hi)` | Count / sum of primes in `[lo, hi]` |
-| `NewSieve(limit)` → `*Sieve[E]` | Bitset sieve with `Has`, `IsPrime` (usable as a predicate), `Count`, `All`, `AllStream`, `Limit` |
+| `NewSieve(limit)` → `*Sieve[E]` | Bitset sieve with `Has`, `IsPrime` (usable as a predicate), `Count`, `All` (`iter.Seq`), `Limit` |
 | `SmallestFactorSieve(n)` | `spf[i]` = smallest prime factor of i, for `numtheory.FactorizeSPF` |
 | `Pi(n)`, `SumUpTo(n)` | Count / sum (`*big.Int`) of the primes ≤ n without enumerating them: O(n^¾) time, O(√n) memory |
 | `Nth[E](n)` | The n-th prime, `Nth(1)` = 2 (Euler #7) |
@@ -26,7 +27,7 @@ Every exported function, by package, in one line each. The doc comments on [pkg.
 | `Divisors(n)`, `CountDivisors(n)`, `SumDivisors(n)` | Ascending divisors / their count / sum of proper divisors |
 | `SigmaSieve(n)` | `SumDivisors(i)` for every i ≤ n in O(n log n) |
 | `IsAbundant`, `IsDeficient`, `IsPerfect`, `IsAmicable` | Divisor-sum predicates, exact even when the sum does not fit in E (`IsAmicable` is false for a partner ≥ 2^64) |
-| `AmicablePairs(limit)`, `AmicablePairsStream` | `iter.Seq2` / stream of `pair.Pair` of the amicable pairs with both members < limit |
+| `AmicablePairs(limit)` | `iter.Seq2` of the amicable pairs with both members < limit |
 | `Factors(n)` | `iter.Seq2[prime, exponent]`, ascending; fast for every 64-bit n |
 | `Factorize(n)`, `FactorizeSPF(n, spf)`, `FactorsSPF` | Factorization as `map[E]int` / using a smallest-factor table |
 | `PrimeFactors(n)`, `DistinctPrimeFactors(n)` | With and without repeats, ascending |
@@ -63,7 +64,6 @@ Every exported function, by package, in one line each. The doc comments on [pkg.
 | `Combinations(items, k)`, `Subsets(items)`, `CartesianProduct(sets...)` | `iter.Seq`; no size limit |
 | `KPermutations(items, k)`, `CombinationsWithReplacement(items, k)` | `iter.Seq` of ordered k-selections / k-multisets |
 | `Partitions(n)` | `iter.Seq` of the integer partitions of n, parts descending |
-| `PermutationsStream`, `LexPermutationsStream`, `CombinationsStream`, `SubsetsStream`, `CartesianProductStream`, `KPermutationsStream`, `CombinationsWithReplacementStream`, `PartitionsStream` | Each of the above as a go-utils stream |
 
 ## Digits — `digits`
 
@@ -89,21 +89,18 @@ Every exported function, by package, in one line each. The doc comments on [pkg.
 | Function | Description |
 |---|---|
 | `fibonacci.All[E]()`, `AllBig()`, `First`, `Nth`, `NthBig`, `IndexOfFirstWithDigits` | F(0) = 0, F(1) = 1; `All` and `AllBig` are `iter.Seq`; `NthBig` uses fast doubling |
-| `fibonacci.AllStream`, `AllBigStream` | `All` and `AllBig` as go-utils streams |
 | `figurate.NthTriangular`, `NthSquare`, `NthPentagonal`, `NthHexagonal`, `NthPolygonal(s, n)` | n-th figurate numbers |
 | `figurate.IsTriangular`, `IsPentagonal`, `IsHexagonal`, `IsPolygonal(s, n)` | Exact for every value of E |
 | `figurate.PolygonalIndex(s, n)` | The k with P(s, k) = n, as `(k, ok)` |
 | `figurate.Triangulars`, `Squares`, `Pentagonals`, `Hexagonals`, `Polygonals(s)` | `iter.Seq` starting at n = 1 |
-| `figurate.TriangularsStream`, `SquaresStream`, `PentagonalsStream`, `HexagonalsStream`, `PolygonalsStream` | The same as go-utils streams |
-| `sequences.Collatz(n)`, `CollatzStream(n)` | The Collatz sequence as `iter.Seq` / stream |
+| `sequences.Collatz(n)` | The Collatz sequence as `iter.Seq` |
 | `sequences.CollatzLength(n)`, `CollatzLengths(limit)`, `LongestCollatz(limit)` | Collatz lengths; `LongestCollatz` returns `(start, length)` (Euler #14) |
-| `sequences.Farey(n)`, `FareyStream(n)` | `iter.Seq2` / stream of `pair.Pair` of the reduced fractions in [0, 1] with denominator ≤ n, ascending (Euler #71–73) |
+| `sequences.Farey(n)` | `iter.Seq2` (numerator, denominator) of the reduced fractions in [0, 1] with denominator ≤ n, ascending (Euler #71–73) |
 | `sequences.IsHappy(n)`, `ChainLength(start, next)` | Happy numbers / distinct terms before a chain repeats (Euler #74, #92) |
 | `sequences.LinearRecurrenceMod(coeffs, initial, n, m)` | n-th term of a linear recurrence mod m by matrix exponentiation |
 | `pythagoras.Triplet{A, B, C}` | A triplet with A < B < C; `Perimeter()`, `Scale(k)`; comparable |
 | `pythagoras.IsTriplet(a, b, c)` | a² + b² = c², exact for every value of E; checks only the equation, not order or sign |
 | `pythagoras.PrimitiveTriplets(maxC)`, `TripletsWithPerimeterAtMost(p)` | `iter.Seq` via Euclid's formula (Euler #9, #39, #75) |
-| `pythagoras.PrimitiveTripletsStream`, `TripletsWithPerimeterAtMostStream` | The same as go-utils streams |
 
 ## Paths and numerals — `paths`, `roman`
 
@@ -124,7 +121,7 @@ Built on [go-utils' `vector`](https://pkg.go.dev/github.com/t1sk3/go-utils/geome
 | `AreColinear(p1, p2, p3)` | Three `vector.Vec2` points on one line; exact for every signed type |
 | `Quadrant(p)`, `SameQuadrant(p1, p2)` | Quadrant 1–4; axes belong to the quadrant they start, the origin is IV |
 | `Hex[E]{Q, R}`, `HexOf(q, r)` | Axial hex coordinate: `S`, `Add`, `Sub`, `Scale`, `Distance`, `Neighbors`, `Vec2`, `String`; comparable, JSON `{"q", "r"}` |
-| `HexAreColinear`, `HexSameQuadrant`, `HexRing(center, radius)`, `HexRingStream` | Hex-grid helpers; `HexRing` is an `iter.Seq` |
+| `HexAreColinear`, `HexSameQuadrant`, `HexRing(center, radius)` | Hex-grid helpers; `HexRing` is an `iter.Seq` |
 | `CartesianToHex`, `HexToCartesian`, `RoundHex` | Conversion for unit pointy-top hexagons |
 
 ## Memoization — `memo`

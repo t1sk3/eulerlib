@@ -19,8 +19,6 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/pair"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // Divisors returns every positive divisor of n in ascending order,
@@ -218,9 +216,4 @@ func AmicablePairs[E constraints.Integer](limit E) iter.Seq2[E, E] {
 			}
 		}
 	}
-}
-
-// AmicablePairsStream is AmicablePairs as a go-utils Stream of pairs.
-func AmicablePairsStream[E constraints.Integer](limit E) stream.Stream[pair.Pair[E, E]] {
-	return stream.FromSeq2(AmicablePairs[E](limit))
 }

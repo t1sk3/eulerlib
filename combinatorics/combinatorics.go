@@ -17,7 +17,6 @@ import (
 	"slices"
 
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // Factorial returns n!. It overflows E silently for large n (21! does not
@@ -189,11 +188,6 @@ func Permutations[E any](items []E) iter.Seq[[]E] {
 	}
 }
 
-// PermutationsStream is Permutations as a go-utils Stream.
-func PermutationsStream[E any](items []E) stream.Stream[[]E] {
-	return stream.FromSeq(Permutations[E](items))
-}
-
 // LexPermutations returns the distinct orderings of items in lexicographic
 // order, starting from the sorted order. Equal elements are not repeated:
 // LexPermutations([1 1 2]) yields [1 1 2], [1 2 1], [2 1 1]. items is not
@@ -208,11 +202,6 @@ func LexPermutations[E cmp.Ordered](items []E) iter.Seq[[]E] {
 			}
 		}
 	}
-}
-
-// LexPermutationsStream is LexPermutations as a go-utils Stream.
-func LexPermutationsStream[E cmp.Ordered](items []E) stream.Stream[[]E] {
-	return stream.FromSeq(LexPermutations[E](items))
 }
 
 // nextPermutation rearranges a into the next lexicographic permutation and
@@ -286,11 +275,6 @@ func Combinations[E any](items []E, k int) iter.Seq[[]E] {
 	}
 }
 
-// CombinationsStream is Combinations as a go-utils Stream.
-func CombinationsStream[E any](items []E, k int) stream.Stream[[]E] {
-	return stream.FromSeq(Combinations[E](items, k))
-}
-
 func combinations[E any](a []E, k int, yield func([]E) bool) bool {
 	n := len(a)
 	if k < 0 || k > n {
@@ -336,11 +320,6 @@ func Subsets[E any](items []E) iter.Seq[[]E] {
 	}
 }
 
-// SubsetsStream is Subsets as a go-utils Stream.
-func SubsetsStream[E any](items []E) stream.Stream[[]E] {
-	return stream.FromSeq(Subsets[E](items))
-}
-
 // CartesianProduct returns every slice whose i-th element is taken from
 // sets[i], with the last set varying fastest (like nested loops). It
 // yields one empty slice when sets is empty, and nothing if any set is
@@ -374,9 +353,4 @@ func CartesianProduct[E any](sets ...[]E) iter.Seq[[]E] {
 			idx[i]++
 		}
 	}
-}
-
-// CartesianProductStream is CartesianProduct as a go-utils Stream.
-func CartesianProductStream[E any](sets ...[]E) stream.Stream[[]E] {
-	return stream.FromSeq(CartesianProduct[E](sets...))
 }

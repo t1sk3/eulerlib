@@ -6,7 +6,6 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // Sieve is a sieve of Eratosthenes over [0, Limit()]. It stores one bit per
@@ -121,11 +120,6 @@ func (s *Sieve[E]) All() iter.Seq[E] {
 			}
 		}
 	}
-}
-
-// AllStream is All as a go-utils Stream.
-func (s *Sieve[E]) AllStream() stream.Stream[E] {
-	return stream.FromSeq(s.All())
 }
 
 // segOdds is the number of odd numbers per segment of the segmented sieve:

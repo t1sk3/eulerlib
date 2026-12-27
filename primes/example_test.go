@@ -10,7 +10,7 @@ import (
 
 func Example() {
 	fmt.Println(primes.IsPrime(int64(1_000_000_007)))
-	fmt.Println(primes.AllStream[int]().Limit(10).ToSlice())
+	fmt.Println(stream.FromSeq(primes.All[int]()).Limit(10).ToSlice())
 	prev, _ := primes.PrevPrime(100)
 	fmt.Println(primes.NextPrime(100), prev)
 	fmt.Println(slices.Collect(primes.Between(90, 110)))
@@ -23,13 +23,13 @@ func Example() {
 
 // Project Euler #7: the 10,001st prime.
 func Example_euler7() {
-	fmt.Println(primes.AllStream[int]().Skip(10_000).FindFirst().OrZero())
+	fmt.Println(stream.FromSeq(primes.All[int]()).Skip(10_000).FindFirst().OrZero())
 	// Output: 104743
 }
 
 // Project Euler #10: the sum of all primes below two million.
 func Example_euler10() {
-	fmt.Println(stream.Sum(primes.BetweenStream(2, 2_000_000)))
+	fmt.Println(stream.Sum(stream.FromSeq(primes.Between(2, 2_000_000))))
 	fmt.Println(primes.Count(2, 2_000_000))
 	// Output:
 	// 142913828922

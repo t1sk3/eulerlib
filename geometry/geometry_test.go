@@ -3,10 +3,12 @@ package geometry
 import (
 	"encoding/json"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
 	"github.com/t1sk3/go-utils/geometry/vector"
+	"github.com/t1sk3/go-utils/stream"
 )
 
 // The cases below are ported unchanged from eulerlib v3's
@@ -95,7 +97,7 @@ func TestDistanceNeighbors(t *testing.T) {
 func TestHexRing(t *testing.T) {
 	c := HexOf(2, -1)
 	for r := 0; r <= 5; r++ {
-		ring := HexRingStream(c, r).ToSlice()
+		ring := slices.Collect(HexRing(c, r))
 		want := max(6*r, 1)
 		if len(ring) != want {
 			t.Fatalf("HexRing radius %d has %d hexes, want %d", r, len(ring), want)
@@ -111,11 +113,11 @@ func TestHexRing(t *testing.T) {
 			}
 		}
 	}
-	if HexRingStream(c, -1).Count() != 0 {
+	if stream.FromSeq(HexRing(c, -1)).Count() != 0 {
 		t.Error("negative radius")
 	}
-	testutil.Reusable(t, HexRingStream(c, 3), -1)
-	testutil.EarlyExit(t, HexRingStream(c, 3), 4)
+	testutil.Reusable(t, HexRing(c, 3), -1)
+	testutil.EarlyExit(t, HexRing(c, 3), 4)
 }
 
 func TestHexAreColinear(t *testing.T) {

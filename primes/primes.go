@@ -7,11 +7,9 @@
 //
 //	for p := range primes.All[int]() { ... } // 2, 3, 5, 7, ...
 //
-// AllStream, FromStream and BetweenStream return the same primes as go-utils
-// Streams:
+// Wrap one with go-utils' stream.FromSeq to filter, map or limit it:
 //
-//	stream.Sum(primes.BetweenStream(2, 2_000_000))           // sum of primes up to 2e6
-//	primes.AllStream[int]().Filter(digits.IsPalindrome[int]) // palindromic primes
+//	stream.FromSeq(primes.All[int]()).Filter(digits.IsPalindrome[int]) // palindromic primes
 //
 // Every sequence in this package can be ranged over any number of times, and
 // stops at the largest value of its element type instead of overflowing.
@@ -22,7 +20,6 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // IsPrime reports whether n is prime. It is exact for every value of every
@@ -60,7 +57,7 @@ func NextPrime[E constraints.Integer](n E) E {
 
 // PrevPrime returns the largest prime smaller than n. ok is false if there
 // is none (n <= 2).
-func PrevPrime[E constraints.Integer](n E) (E, bool) {
+func PrevPrime[E constraints.Integer](n E) (p E, ok bool) {
 	if n <= 2 {
 		return 0, false
 	}
@@ -86,20 +83,10 @@ func All[E constraints.Integer]() iter.Seq[E] {
 	return From(E(2))
 }
 
-// AllStream is All as a go-utils Stream.
-func AllStream[E constraints.Integer]() stream.Stream[E] {
-	return stream.FromSeq(All[E]())
-}
-
 // From returns every prime >= n in ascending order, ending at the largest
 // prime that fits in E.
 func From[E constraints.Integer](n E) iter.Seq[E] {
 	return Between(n, mathx.MaxOf[E]())
-}
-
-// FromStream is From as a go-utils Stream.
-func FromStream[E constraints.Integer](n E) stream.Stream[E] {
-	return stream.FromSeq(From[E](n))
 }
 
 // Between returns every prime p with lo <= p <= hi, in ascending order.
@@ -115,11 +102,6 @@ func Between[E constraints.Integer](lo, hi E) iter.Seq[E] {
 	return func(yield func(E) bool) {
 		segmented(l, h, func(p uint64) bool { return yield(E(p)) })
 	}
-}
-
-// BetweenStream is Between as a go-utils Stream.
-func BetweenStream[E constraints.Integer](lo, hi E) stream.Stream[E] {
-	return stream.FromSeq(Between[E](lo, hi))
 }
 
 // UpTo returns every prime <= n, in ascending order.

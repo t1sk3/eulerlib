@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
+	"os"
 
 	"github.com/t1sk3/go-utils/core/constraints"
 )
@@ -30,13 +31,30 @@ func WriteCSV3D[E constraints.Number](w io.Writer, points []Point3D[E]) error {
 // SaveCSV2D is WriteCSV2D into the file at path, which it creates or
 // truncates.
 func SaveCSV2D[E constraints.Number](path string, points []Point2D[E]) error {
-	return saveFile(path, func(w io.Writer) error { return WriteCSV2D(w, points) })
+	return createFile(path, func(w io.Writer) error { return WriteCSV2D(w, points) })
 }
 
 // SaveCSV3D is WriteCSV3D into the file at path, which it creates or
 // truncates.
 func SaveCSV3D[E constraints.Number](path string, points []Point3D[E]) error {
-	return saveFile(path, func(w io.Writer) error { return WriteCSV3D(w, points) })
+	return createFile(path, func(w io.Writer) error { return WriteCSV3D(w, points) })
+}
+
+// createFile creates path and passes it to write, so the output goes to
+// disk without being held in memory. It returns the first error from
+// creating, writing or closing the file.
+func createFile(path string, write func(io.Writer) error) (err error) {
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	// A failed Close can mean the data never reached the disk.
+	defer func() {
+		if cerr := f.Close(); err == nil {
+			err = cerr
+		}
+	}()
+	return write(f)
 }
 
 // writeCSV writes header followed by row(0), ..., row(n-1) to w.

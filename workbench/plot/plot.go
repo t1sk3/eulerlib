@@ -1,9 +1,9 @@
 // Package plot renders small sets of 2D and 3D data points as interactive,
 // browser-based scatter plots. Charts are built with Apache ECharts (via
 // go-echarts/go-echarts, and its echarts-gl extension for 3D) and written
-// out as a single HTML page to any io.Writer — open it in a browser to hover points for a
-// tooltip, scroll/drag to zoom and pan, and, for Scatter3D, drag to orbit
-// the 3D view.
+// out as a single HTML page to any io.Writer — open it in a browser to
+// hover points for a tooltip, scroll/drag to zoom and pan, and, in 3D, drag
+// to orbit the view.
 //
 // The file holds the data and chart options, but loads the ECharts
 // scripts from go-echarts' asset host (go-echarts.github.io), so viewing

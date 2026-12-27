@@ -11,7 +11,7 @@ import (
 func Example() {
 	fmt.Println(combinatorics.Factorial(10), combinatorics.Binomial(40, 20))
 	fmt.Println(slices.Collect(combinatorics.LexPermutations([]int{1, 1, 2})))
-	fmt.Println(combinatorics.CombinationsStream([]string{"a", "b", "c"}, 2).ToSlice()) // as a go-utils Stream
+	fmt.Println(slices.Collect(combinatorics.Combinations([]string{"a", "b", "c"}, 2)))
 	fmt.Println(combinatorics.Partition(100))
 	// Output:
 	// 3628800 137846528820

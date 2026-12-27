@@ -179,7 +179,7 @@ func finish(bar *progressbar.ProgressBar, count, total int) {
 // pulled through it; see Seq. The bar is drawn each time the returned
 // stream is consumed:
 //
-//	sum := stream.Sum(progress.Stream(primes.BetweenStream(2, 2_000_000), 148_933))
+//	sum := stream.Sum(progress.Stream(stream.Range(0, 1_000_000), 1_000_000))
 func Stream[T any](s stream.Stream[T], total int, opts ...Option) stream.Stream[T] {
 	return stream.FromSeq(Seq(s.All(), total, opts...))
 }

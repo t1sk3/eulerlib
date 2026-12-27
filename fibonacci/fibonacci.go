@@ -9,7 +9,6 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // All returns the Fibonacci numbers 0, 1, 1, 2, 3, 5, ... that fit in E,
@@ -40,14 +39,9 @@ func All[E constraints.Integer]() iter.Seq[E] {
 	}
 }
 
-// AllStream is All as a go-utils Stream.
-func AllStream[E constraints.Integer]() stream.Stream[E] {
-	return stream.FromSeq(All[E]())
-}
-
 // AllBig returns every Fibonacci number, 0, 1, 1, 2, ..., as a *big.Int.
-// The sequence is endless, so break out of the loop when you are done. Each element
-// is a new *big.Int that the caller may keep or modify.
+// The sequence is endless, so break out of the loop when you are done. Each
+// element is a new *big.Int that the caller may keep or modify.
 func AllBig() iter.Seq[*big.Int] {
 	return func(yield func(*big.Int) bool) {
 		a, b := big.NewInt(0), big.NewInt(1)
@@ -59,11 +53,6 @@ func AllBig() iter.Seq[*big.Int] {
 			a, b = b, a
 		}
 	}
-}
-
-// AllBigStream is AllBig as a go-utils Stream.
-func AllBigStream() stream.Stream[*big.Int] {
-	return stream.FromSeq(AllBig())
 }
 
 // First returns F(0), ..., F(n-1). If some of those do not fit in E, it

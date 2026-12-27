@@ -11,7 +11,6 @@ import (
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
 	"github.com/t1sk3/go-utils/geometry/vector"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // signedReal is the element types with a sign that the quadrant and hex
@@ -185,11 +184,6 @@ func HexRing[E constraints.Signed](center Hex[E], radius int) iter.Seq[Hex[E]] {
 			}
 		}
 	}
-}
-
-// HexRingStream is HexRing as a go-utils Stream.
-func HexRingStream[E constraints.Signed](center Hex[E], radius int) stream.Stream[Hex[E]] {
-	return stream.FromSeq(HexRing[E](center, radius))
 }
 
 func abs[E signedReal](x E) E {

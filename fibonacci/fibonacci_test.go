@@ -6,40 +6,41 @@ import (
 	"testing"
 
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
+	"github.com/t1sk3/go-utils/stream"
 )
 
 func TestAll(t *testing.T) {
-	if got := AllStream[int]().Limit(10).ToSlice(); !slices.Equal(got, []int{0, 1, 1, 2, 3, 5, 8, 13, 21, 34}) {
-		t.Errorf("AllStream().Limit(10) = %v", got)
+	if got := stream.FromSeq(All[int]()).Limit(10).ToSlice(); !slices.Equal(got, []int{0, 1, 1, 2, 3, 5, 8, 13, 21, 34}) {
+		t.Errorf("All().Limit(10) = %v", got)
 	}
-	if got := AllStream[int64]().Count(); got != 93 {
-		t.Errorf("AllStream[int64]().Count() = %d, want 93", got)
+	if got := stream.FromSeq(All[int64]()).Count(); got != 93 {
+		t.Errorf("All[int64]().Count() = %d, want 93", got)
 	}
-	if got := AllStream[int64]().FindLast().OrZero(); got != 7540113804746346429 {
+	if got := stream.FromSeq(All[int64]()).FindLast().OrZero(); got != 7540113804746346429 {
 		t.Errorf("last int64 Fibonacci = %d", got)
 	}
-	if got := AllStream[uint64]().Count(); got != 94 {
-		t.Errorf("AllStream[uint64]().Count() = %d, want 94", got)
+	if got := stream.FromSeq(All[uint64]()).Count(); got != 94 {
+		t.Errorf("All[uint64]().Count() = %d, want 94", got)
 	}
-	if got := AllStream[uint8]().ToSlice(); got[len(got)-1] != 233 || len(got) != 14 {
-		t.Errorf("AllStream[uint8]() = %v", got)
+	if got := slices.Collect(All[uint8]()); got[len(got)-1] != 233 || len(got) != 14 {
+		t.Errorf("All[uint8]() = %v", got)
 	}
-	if got := AllStream[int8]().FindLast().OrZero(); got != 89 {
-		t.Errorf("AllStream[int8]() ends at %d, want 89", got)
+	if got := stream.FromSeq(All[int8]()).FindLast().OrZero(); got != 89 {
+		t.Errorf("All[int8]() ends at %d, want 89", got)
 	}
 	// Agrees with AllBig on every term that fits.
-	bigs := AllBigStream().Limit(93).ToSlice()
-	for i, v := range AllStream[int64]().ToSlice() {
+	bigs := stream.FromSeq(AllBig()).Limit(93).ToSlice()
+	for i, v := range slices.Collect(All[int64]()) {
 		if bigs[i].Int64() != v {
 			t.Fatalf("F(%d): %d vs %s", i, v, bigs[i])
 		}
 	}
-	testutil.Reusable(t, AllStream[int](), -1)
-	testutil.EarlyExit(t, AllStream[int](), 5)
+	testutil.Reusable(t, All[int](), -1)
+	testutil.EarlyExit(t, All[int](), 5)
 }
 
 func TestAllBig(t *testing.T) {
-	s := AllBigStream().Limit(200).ToSlice()
+	s := stream.FromSeq(AllBig()).Limit(200).ToSlice()
 	for i := 2; i < len(s); i++ {
 		if new(big.Int).Add(s[i-1], s[i-2]).Cmp(s[i]) != 0 {
 			t.Fatalf("F(%d) != F(%d) + F(%d)", i, i-1, i-2)
@@ -52,11 +53,11 @@ func TestAllBig(t *testing.T) {
 		t.Errorf("F(100) = %s", s[100])
 	}
 	s[5].SetInt64(-1) // modifying a yielded value must not affect the stream
-	if AllBigStream().Skip(6).FindFirst().OrZero().Int64() != 8 {
+	if stream.FromSeq(AllBig()).Skip(6).FindFirst().OrZero().Int64() != 8 {
 		t.Error("AllBig affected by caller modification")
 	}
-	testutil.Reusable(t, AllBigStream(), 50)
-	testutil.EarlyExit(t, AllBigStream(), 5)
+	testutil.Reusable(t, AllBig(), 50)
+	testutil.EarlyExit(t, AllBig(), 5)
 }
 
 func TestFirstNth(t *testing.T) {
@@ -66,7 +67,7 @@ func TestFirstNth(t *testing.T) {
 	if len(First[int](0)) != 0 || len(First[uint8](100)) != 14 {
 		t.Error("First edge cases")
 	}
-	all := AllStream[int64]().ToSlice()
+	all := slices.Collect(All[int64]())
 	for n, want := range all {
 		if Nth[int64](n) != want {
 			t.Fatalf("Nth(%d) = %d, want %d", n, Nth[int64](n), want)
@@ -77,7 +78,7 @@ func TestFirstNth(t *testing.T) {
 }
 
 func TestNthBig(t *testing.T) {
-	s := AllBigStream().Limit(1000).ToSlice()
+	s := stream.FromSeq(AllBig()).Limit(1000).ToSlice()
 	for n, want := range s {
 		if got := NthBig(int64(n)); got.Cmp(want) != 0 {
 			t.Fatalf("NthBig(%d) = %s, want %s", n, got, want)
@@ -104,7 +105,7 @@ func TestIndexOfFirstWithDigits(t *testing.T) {
 	}
 	// Brute force against AllBig for small d.
 	for d := 1; d <= 50; d++ {
-		want := AllBigStream().Map(func(b *big.Int) int { return len(b.String()) }).
+		want := stream.FromSeq(AllBig()).Map(func(b *big.Int) int { return len(b.String()) }).
 			Skip(1).
 			TakeWhile(func(l int) bool { return l < d }).
 			Count() + 1

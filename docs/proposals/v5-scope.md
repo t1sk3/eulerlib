@@ -1,6 +1,6 @@
 # Proposal: what, if anything, should go into v5
 
-> **Status:** v5 was prepared after go-utils v0.9.0 moved the go-utils types eulerlib exposes to new import paths. It removes the deprecated wrappers (option 1C completed). Before v5.0.0 was tagged, the maintainer also chose part of option 2B: sequences are returned as `iter.Seq` and `iter.Seq2`, and missing results as `(value, ok)`. Unlike 2B as described below, each sequence function keeps a `...Stream` companion, so go-utils pipelines still work, and `pair.Pair`, `vector.Vec2` and the go-utils constraints stay.
+> **Status:** v5 was prepared after go-utils v0.9.0 moved the go-utils types eulerlib exposes to new import paths. It removes the deprecated wrappers (option 1C completed). Before v5.0.0 was tagged, the maintainer also chose part of option 2B: sequences are returned as `iter.Seq` and `iter.Seq2`, and missing results as `(value, ok)`. Pipelines still work by wrapping an iterator with go-utils' `stream.FromSeq`, so eulerlib provides no combinators of its own. The collectors, `vector.Vec2` and the go-utils constraints stay.
 
 Status: decided for the optional packages (see Decision); the go-utils part is still a proposal. Written against main at 43ee09c (after v4.1.1 was prepared). Nothing in this document changes v4.
 

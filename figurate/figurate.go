@@ -14,7 +14,6 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // NthTriangular returns n(n+1)/2.
@@ -107,37 +106,17 @@ func discRoot[E constraints.Integer](n E, k uint64) (uint64, bool) {
 // number that fits in E.
 func Triangulars[E constraints.Integer]() iter.Seq[E] { return Polygonals(E(3)) }
 
-// TriangularsStream is Triangulars as a go-utils Stream.
-func TriangularsStream[E constraints.Integer]() stream.Stream[E] {
-	return stream.FromSeq(Triangulars[E]())
-}
-
 // Squares returns 1, 4, 9, 16, ..., ending at the largest square that fits
 // in E.
 func Squares[E constraints.Integer]() iter.Seq[E] { return Polygonals(E(4)) }
-
-// SquaresStream is Squares as a go-utils Stream.
-func SquaresStream[E constraints.Integer]() stream.Stream[E] {
-	return stream.FromSeq(Squares[E]())
-}
 
 // Pentagonals returns 1, 5, 12, 22, ..., ending at the largest pentagonal
 // number that fits in E.
 func Pentagonals[E constraints.Integer]() iter.Seq[E] { return Polygonals(E(5)) }
 
-// PentagonalsStream is Pentagonals as a go-utils Stream.
-func PentagonalsStream[E constraints.Integer]() stream.Stream[E] {
-	return stream.FromSeq(Pentagonals[E]())
-}
-
 // Hexagonals returns 1, 6, 15, 28, ..., ending at the largest hexagonal
 // number that fits in E.
 func Hexagonals[E constraints.Integer]() iter.Seq[E] { return Polygonals(E(6)) }
-
-// HexagonalsStream is Hexagonals as a go-utils Stream.
-func HexagonalsStream[E constraints.Integer]() stream.Stream[E] {
-	return stream.FromSeq(Hexagonals[E]())
-}
 
 // Polygonals returns the s-gonal numbers P(s, 1), P(s, 2), ... in order,
 // ending at the largest one that fits in E. It panics if s < 3.
@@ -164,11 +143,6 @@ func Polygonals[E constraints.Integer](s E) iter.Seq[E] {
 			n++
 		}
 	}
-}
-
-// PolygonalsStream is Polygonals as a go-utils Stream.
-func PolygonalsStream[E constraints.Integer](s E) stream.Stream[E] {
-	return stream.FromSeq(Polygonals[E](s))
 }
 
 // polygonal returns P(s, k) for s >= 3, and whether it fits in a uint64.

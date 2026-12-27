@@ -7,20 +7,21 @@ import (
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
 	"github.com/t1sk3/go-utils/core/constraints"
 	"github.com/t1sk3/go-utils/core/pair"
+	"github.com/t1sk3/go-utils/stream"
 )
 
 func TestCollatz(t *testing.T) {
-	if got := CollatzStream(int64(6)).ToSlice(); !slices.Equal(got, []int64{6, 3, 10, 5, 16, 8, 4, 2, 1}) {
-		t.Errorf("CollatzStream(6) = %v", got)
+	if got := slices.Collect(Collatz(int64(6))); !slices.Equal(got, []int64{6, 3, 10, 5, 16, 8, 4, 2, 1}) {
+		t.Errorf("Collatz(6) = %v", got)
 	}
-	if got := CollatzStream(1).ToSlice(); !slices.Equal(got, []int{1}) {
-		t.Errorf("CollatzStream(1) = %v", got)
+	if got := slices.Collect(Collatz(1)); !slices.Equal(got, []int{1}) {
+		t.Errorf("Collatz(1) = %v", got)
 	}
-	if CollatzStream(0).Count() != 0 || CollatzStream(-3).Count() != 0 {
+	if stream.FromSeq(Collatz(0)).Count() != 0 || stream.FromSeq(Collatz(-3)).Count() != 0 {
 		t.Error("Collatz of n <= 0 should be empty")
 	}
-	testutil.Reusable(t, CollatzStream(27), -1)
-	testutil.EarlyExit(t, CollatzStream(27), 5)
+	testutil.Reusable(t, Collatz(27), -1)
+	testutil.EarlyExit(t, Collatz(27), 5)
 }
 
 func TestCollatzLength(t *testing.T) {
@@ -31,26 +32,26 @@ func TestCollatzLength(t *testing.T) {
 		}
 	}
 	for n := int64(1); n <= 10_000; n++ {
-		if got, want := CollatzStream(n).Count(), CollatzLength(n); got != want {
-			t.Fatalf("CollatzStream(%d).Count() = %d, CollatzLength = %d", n, got, want)
+		if got, want := stream.FromSeq(Collatz(n)).Count(), CollatzLength(n); got != want {
+			t.Fatalf("Collatz(%d).Count() = %d, CollatzLength = %d", n, got, want)
 		}
 	}
 }
 
 func TestCollatzOverflow(t *testing.T) {
 	// 113383 is the smallest start whose sequence leaves int32.
-	if got := CollatzStream(int32(113382)).Count(); got != CollatzLength(int32(113382)) {
-		t.Errorf("CollatzStream(int32(113382)) = %d terms", got)
+	if got := stream.FromSeq(Collatz(int32(113382))).Count(); got != CollatzLength(int32(113382)) {
+		t.Errorf("Collatz(int32(113382)) = %d terms", got)
 	}
 	defer func() {
 		if recover() == nil {
-			t.Error("CollatzStream(int32(113383)) should panic on overflow")
+			t.Error("Collatz(int32(113383)) should panic on overflow")
 		}
 	}()
 	if CollatzLength(int32(113383)) != CollatzLength(int64(113383)) {
 		t.Error("CollatzLength must not depend on E")
 	}
-	CollatzStream(int32(113383)).Count()
+	stream.FromSeq(Collatz(int32(113383))).Count()
 }
 
 func TestCollatzLengths(t *testing.T) {

@@ -9,7 +9,6 @@ import (
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // Collatz returns the Collatz sequence starting at n: n, ..., 1. It is
@@ -38,11 +37,6 @@ func Collatz[E constraints.Signed](n E) iter.Seq[E] {
 			}
 		}
 	}
-}
-
-// CollatzStream is Collatz as a go-utils Stream.
-func CollatzStream[E constraints.Signed](n E) stream.Stream[E] {
-	return stream.FromSeq(Collatz[E](n))
 }
 
 // CollatzLength returns the number of terms of the Collatz sequence
