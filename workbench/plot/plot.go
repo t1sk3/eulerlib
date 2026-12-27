@@ -1,9 +1,9 @@
 // Package plot renders small sets of 2D and 3D data points as interactive,
 // browser-based scatter plots. Charts are built with Apache ECharts (via
 // go-echarts/go-echarts, and its echarts-gl extension for 3D) and written
-// out as a single HTML page to any io.Writer — open it in a browser to
-// hover points for a tooltip, scroll/drag to zoom and pan, and, in 3D, drag
-// to orbit the view.
+// out as a single HTML file — open it in a browser to hover points for a
+// tooltip, scroll/drag to zoom and pan, and, for Scatter3D, drag to orbit
+// the 3D view.
 //
 // The file holds the data and chart options, but loads the ECharts
 // scripts from go-echarts' asset host (go-echarts.github.io), so viewing
@@ -14,9 +14,7 @@
 package plot
 
 import (
-	"bytes"
 	"fmt"
-	"io"
 	"os"
 	"strings"
 
@@ -49,7 +47,7 @@ type config struct {
 	theme                  string
 }
 
-// Option configures a plot. Pass zero or more to the Scatter functions; any
+// Option configures a plot. Pass zero or more to Scatter2D/Scatter3D; any
 // left unset fall back to sane defaults.
 type Option func(*config)
 
@@ -68,7 +66,7 @@ func WithYLabel(label string) Option {
 	return func(c *config) { c.yLabel = label }
 }
 
-// WithZLabel sets the z-axis caption. It has no effect on 2D plots.
+// WithZLabel sets the z-axis caption. It has no effect on Scatter2D.
 func WithZLabel(label string) Option {
 	return func(c *config) { c.zLabel = label }
 }
@@ -140,23 +138,11 @@ func guard(s string) string { return guarder.Replace(s) }
 // unguard finishes what guard started on a rendered page.
 func unguard(html string) string { return unguarder.Replace(html) }
 
-// render runs a go-echarts Render method, finishes the escaping that guard
-// started, and writes the page to w.
-func render(w io.Writer, chart func(io.Writer) error) error {
-	var buf bytes.Buffer
-	if err := chart(&buf); err != nil {
-		return err
+// writeFile writes content to path if path is non-empty; the empty path is
+// a no-op so callers can request just the returned HTML string.
+func writeFile(path, content string) error {
+	if path == "" {
+		return nil
 	}
-	_, err := io.WriteString(w, unguard(buf.String()))
-	return err
-}
-
-// saveFile writes the output of write to the file at path. The output is
-// built in memory first, so an error from write leaves the file untouched.
-func saveFile(path string, write func(io.Writer) error) error {
-	var buf bytes.Buffer
-	if err := write(&buf); err != nil {
-		return err
-	}
-	return os.WriteFile(path, buf.Bytes(), 0o644)
+	return os.WriteFile(path, []byte(content), 0644)
 }

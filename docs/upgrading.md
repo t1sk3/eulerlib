@@ -14,8 +14,9 @@ v5 returns standard iterators and `(value, ok)` results where v4 returned go-uti
    | `github.com/t1sk3/go-utils/types/vector` | `github.com/t1sk3/go-utils/geometry/vector` |
 
    `Optional.Get` no longer exists; `OrZero` does the same.
-3. Replace `github.com/t1sk3/eulerlib/v4/{plot,progress,stopwatch}` with `github.com/t1sk3/eulerlib/workbench/v2/{plot,progress,stopwatch}`. `progress` and `stopwatch` are the same; `plot` changed, as below.
-4. Run `go get github.com/t1sk3/eulerlib/v5` and `go mod tidy`, then fix what no longer compiles:
+3. Replace `github.com/t1sk3/eulerlib/v4/{plot,progress,stopwatch}` with `github.com/t1sk3/eulerlib/workbench/v2/{plot,progress,stopwatch}`. The API is the same.
+4. Run `go get github.com/t1sk3/eulerlib/v5` and `go mod tidy`.
+5. Fix what no longer compiles:
 
    | v4 | v5 |
    |---|---|
@@ -29,8 +30,6 @@ v5 returns standard iterators and `(value, ok)` results where v4 returned go-uti
    | `sequences.LongestCollatz(limit)` as a pair | `start, length := sequences.LongestCollatz(limit)` |
    | `numtheory.FactorizeBig(n)` | `for p, e := range numtheory.FactorsBig(n)` |
    | `h.ToVec2()` (`geometry.Hex`) | `h.Vec2()` |
-   | `plot.Scatter2D(points, path, opts...)` | `plot.SaveScatter2D(path, points, opts...)`, or `plot.WriteScatter2D(w, points, opts...)`; same for 3D |
-   | `plot.SaveCSV2D(points, path)` | `plot.SaveCSV2D(path, points)`; same for 3D |
 
 # Upgrading from v3 to v4
 
