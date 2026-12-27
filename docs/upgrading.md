@@ -14,7 +14,12 @@ v5 follows go-utils v0.9.0, which moved the types in eulerlib's API to new modul
    | `github.com/t1sk3/go-utils/types/vector` | `github.com/t1sk3/go-utils/geometry/vector` |
 
    `Optional.Get` no longer exists; `OrZero` does the same.
-3. Replace `github.com/t1sk3/eulerlib/v4/{plot,progress,stopwatch}` with `github.com/t1sk3/eulerlib/workbench/v2/{plot,progress,stopwatch}`. The API is the same.
+3. Replace `github.com/t1sk3/eulerlib/v4/{plot,progress,stopwatch}` with `github.com/t1sk3/eulerlib/workbench/v2/{plot,progress,stopwatch}`. `progress` and `stopwatch` are the same; `plot` changed:
+
+   | v4 | workbench v2 |
+   |---|---|
+   | `plot.Scatter2D(points, path, opts...)` | `plot.SaveScatter2D(path, points, opts...)`, or `plot.WriteScatter2D(w, points, opts...)`; same for 3D |
+   | `plot.SaveCSV2D(points, path)` | `plot.SaveCSV2D(path, points)`; same for 3D |
 4. Run `go get github.com/t1sk3/eulerlib/v5` and `go mod tidy`.
 
 # Upgrading from v3 to v4

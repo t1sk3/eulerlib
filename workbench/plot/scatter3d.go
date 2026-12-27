@@ -1,7 +1,7 @@
 package plot
 
 import (
-	"bytes"
+	"io"
 
 	"github.com/go-echarts/go-echarts/v2/charts"
 	eopts "github.com/go-echarts/go-echarts/v2/opts"
@@ -9,11 +9,10 @@ import (
 	"github.com/t1sk3/go-utils/core/constraints"
 )
 
-// Scatter3D renders points as an interactive HTML 3D scatter plot — built
-// with Apache ECharts' GL extension — and returns the generated HTML
-// document. If path is non-empty, the document is also written to that
-// file; open it in any browser to drag to orbit the view, scroll to zoom,
-// and hover a point for its coordinates and label.
+// WriteScatter3D renders points as an interactive HTML 3D scatter plot,
+// built with Apache ECharts' GL extension, and writes the HTML document to
+// w. Open it in a browser to drag to orbit the view, scroll to zoom, and
+// hover a point for its coordinates and label.
 //
 // Each point may carry an optional Label, drawn as a caption next to its
 // marker; leave it empty to plot a bare point (it still shows its
@@ -25,8 +24,8 @@ import (
 //	    {X: 0, Y: 1, Z: 0, Label: "B"},
 //	    {X: 0, Y: 0, Z: 1, Label: "C"},
 //	}
-//	html, err := plot.Scatter3D(pts, "points.html", plot.WithTitle("unit points"))
-func Scatter3D[E constraints.Number](points []Point3D[E], path string, opts ...Option) (string, error) {
+//	err := plot.WriteScatter3D(w, pts, plot.WithTitle("unit points"))
+func WriteScatter3D[E constraints.Number](w io.Writer, points []Point3D[E], opts ...Option) error {
 	cfg := newConfig(opts...)
 
 	data := make([]eopts.Chart3DData, len(points))
@@ -69,13 +68,13 @@ func Scatter3D[E constraints.Number](points []Point3D[E], path string, opts ...O
 	}
 	chart.AddSeries("points", data, seriesOpts...)
 
-	var buf bytes.Buffer
-	if err := chart.Render(&buf); err != nil {
-		return "", err
-	}
-	html := unguard(buf.String())
-	if err := writeFile(path, html); err != nil {
-		return "", err
-	}
-	return html, nil
+	return render(w, chart.Render)
+}
+
+// SaveScatter3D is WriteScatter3D into the file at path, which it creates or
+// truncates. The file is left untouched if rendering fails.
+func SaveScatter3D[E constraints.Number](path string, points []Point3D[E], opts ...Option) error {
+	return saveFile(path, func(w io.Writer) error {
+		return WriteScatter3D(w, points, opts...)
+	})
 }
