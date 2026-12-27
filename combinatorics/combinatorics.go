@@ -16,20 +16,27 @@ import (
 	"math/big"
 	"slices"
 
+	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
 )
 
-// Factorial returns n!. It overflows E silently for large n (21! does not
-// fit in an int64; use FactorialBig). It panics if n < 0.
+// Factorial returns n!. It panics if n < 0 or n! does not fit in E: 20! is
+// the largest that fits in an int64 or a uint64. Use FactorialBig for more.
 func Factorial[E constraints.Integer](n E) E {
 	if n < 0 {
 		panic("combinatorics: Factorial of a negative number")
 	}
-	r := E(1)
-	for i := E(2); i <= n; i++ {
-		r *= i
+	if uint64(n) >= uint64(len(factorials)) || factorials[n] > uint64(mathx.MaxOf[E]()) {
+		panic("combinatorics: Factorial overflows the element type")
 	}
-	return r
+	return E(factorials[n])
+}
+
+// factorials holds every factorial that fits in a uint64, 0! to 20!.
+var factorials = [...]uint64{
+	1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800,
+	39916800, 479001600, 6227020800, 87178291200, 1307674368000,
+	20922789888000, 355687428096000, 6402373705728000, 121645100408832000, 2432902008176640000,
 }
 
 // FactorialBig returns n! as a *big.Int. It panics if n < 0.

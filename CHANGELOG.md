@@ -17,6 +17,7 @@ v5: the module path is `github.com/t1sk3/eulerlib/v5`, and the API follows Go co
 - **Breaking:** functions that returned a `stream.Stream` now return an `iter.Seq`, or an `iter.Seq2` for `numtheory.AmicablePairs` and `sequences.Farey`. Wrap it with go-utils' `stream.FromSeq` or `stream.FromSeq2` to get the stream back.
 - **Breaking:** functions that returned an `optional.Optional` now return `(value, ok)`: `primes.PrevPrime`, `numtheory.ModInverse`, `ModSqrt`, `MultiplicativeOrder`, `CRT`, `Pell`, `SumOfTwoSquares` and `figurate.PolygonalIndex`. `CRT`, `Pell` and `SumOfTwoSquares` return their two values separately instead of as a `pair.Pair`.
 - **Breaking:** `sequences.LongestCollatz` returns `(start, length)` instead of a `pair.Pair`.
+- **Breaking:** `combinatorics.Factorial` and `figurate.NthTriangular`, `NthSquare`, `NthPentagonal`, `NthHexagonal` and `NthPolygonal` panic when the result does not fit in the type, like `primes.Nth` and `fibonacci.Nth`. They used to return a wrapped value, and `Factorial` did not return at all for the largest value of a type, such as `uint8(255)`. The compiler does not report this change.
 - **Breaking:** `numtheory.FactorizeBig`, which returned a slice of pairs, is now `FactorsBig`, an `iter.Seq2` like `Factors`.
 - **Breaking:** `geometry.Hex.ToVec2` is now `Vec2`.
 - **Breaking:** the module path is `github.com/t1sk3/eulerlib/v5`.

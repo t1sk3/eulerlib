@@ -26,6 +26,20 @@ func TestFactorial(t *testing.T) {
 	if got := FactorialBig(25).String(); got != "15511210043330985984000000" {
 		t.Errorf("FactorialBig(25) = %s", got)
 	}
+	// The largest that fits in each type, and the first that does not.
+	if Factorial(int8(5)) != 120 || Factorial(uint8(5)) != 120 || Factorial(int16(7)) != 5040 || Factorial(uint16(8)) != 40320 ||
+		Factorial(int32(12)) != 479001600 || Factorial(uint64(20)) != 2432902008176640000 {
+		t.Error("Factorial at the type limits")
+	}
+	mustPanic(t, "Factorial(int8(6))", func() { Factorial(int8(6)) })
+	mustPanic(t, "Factorial(uint8(6))", func() { Factorial(uint8(6)) })
+	mustPanic(t, "Factorial(uint8(255))", func() { Factorial(uint8(255)) })
+	mustPanic(t, "Factorial(int16(8))", func() { Factorial(int16(8)) })
+	mustPanic(t, "Factorial(uint16(9))", func() { Factorial(uint16(9)) })
+	mustPanic(t, "Factorial(int32(13))", func() { Factorial(int32(13)) })
+	mustPanic(t, "Factorial(int64(21))", func() { Factorial(int64(21)) })
+	mustPanic(t, "Factorial(uint64(21))", func() { Factorial(uint64(21)) })
+	mustPanic(t, "Factorial(uint64 max)", func() { Factorial(^uint64(0)) })
 	mustPanic(t, "Factorial(-1)", func() { Factorial(-1) })
 }
 

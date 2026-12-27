@@ -50,7 +50,8 @@ CI also runs two more jobs:
 Every doc comment says what happens at the edges: zero and negative inputs, the minimum value of a signed type, panics, and overflow.
 
 - **Predicates and functions that return `(value, ok)` must be exact for every value of E.** A wrong `true` caused by a wrapped intermediate value is a bug. Use the 128-bit helpers in `internal/mathx`, or fall back to `math/big` when needed. Keep the common path free of allocations.
-- **Functions that build large numbers may wrap,** as ordinary Go arithmetic does. Examples are `Pow`, `Lcm`, `Factorial`, `digits.Concat` and the `Nth*` functions. Their doc comments must say so.
+- **Functions that combine the caller's numbers may wrap,** as ordinary Go arithmetic does. Examples are `Pow`, `Lcm`, `primes.Sum` and `digits.Concat`. Their doc comments must say so.
+- **Functions that look up one term of a named sequence panic if it does not fit.** Examples are the `Nth*` functions and `Factorial`. A wrapped term is not a term of the sequence, and the caller cannot detect it.
 - **Sequences stop at the largest value of their element type** instead of overflowing.
 - **Programmer errors panic.** Examples are a zero modulus, a negative exponent, and a base out of range. The doc comment must list each panic.
 

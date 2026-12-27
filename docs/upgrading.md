@@ -1,6 +1,6 @@
 # Upgrading from v4 to v5
 
-v5 returns standard iterators and `(value, ok)` results where v4 returned go-utils streams and Optionals. It also follows go-utils v0.9.0, which moved the types in eulerlib's API to new modules, and drops the `plot`, `progress` and `stopwatch` wrappers that v4.2.0 deprecated. Computed results are unchanged.
+v5 returns standard iterators and `(value, ok)` results where v4 returned go-utils streams and Optionals. It also follows go-utils v0.9.0, which moved the types in eulerlib's API to new modules, and drops the `plot`, `progress` and `stopwatch` wrappers that v4.2.0 deprecated. Computed results are unchanged, except where one did not fit in its type (step 6).
 
 1. Change imports from `github.com/t1sk3/eulerlib/v4/...` to `github.com/t1sk3/eulerlib/v5/...`.
 2. Change the go-utils imports that you use with eulerlib:
@@ -35,6 +35,7 @@ v5 returns standard iterators and `(value, ok)` results where v4 returned go-uti
    | `sequences.LongestCollatz(limit)` as a pair | `start, length := sequences.LongestCollatz(limit)` |
    | `numtheory.FactorizeBig(n)` | `for p, e := range numtheory.FactorsBig(n)` |
    | `h.ToVec2()` (`geometry.Hex`) | `h.Vec2()` |
+6. Check for one change that the compiler does not report: `combinatorics.Factorial` and `figurate.NthTriangular`, `NthSquare`, `NthPentagonal`, `NthHexagonal` and `NthPolygonal` panic when the result does not fit in the type, where v4 returned a wrapped value. If you relied on the wrapping, for example to compute modulo 2^64, compute it with ordinary arithmetic instead. For large values, use a wider type or `FactorialBig`.
 
 # Upgrading from v3 to v4
 
