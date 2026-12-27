@@ -80,6 +80,20 @@ func Example_readmeIterators() {
 	// [3 1 2]
 }
 
+// readme.md, "Iterators and streams": chaining.
+func Example_readmeChaining() {
+	// Which twin primes add up to a perfect square? The first four sums:
+	sums := stream.FromSeq(primes.All[int]()).
+		Window(2).
+		Filter(func(w []int) bool { return w[1]-w[0] == 2 }).
+		Map(func(w []int) int { return w[0] + w[1] }).
+		Filter(numtheory.IsSquare[int]).
+		Limit(4).
+		ToSlice()
+	fmt.Println(sums)
+	// Output: [36 144 1764 2304]
+}
+
 // TestReadmeSnippetsAreExamples fails if a Go snippet in readme.md is not
 // part of an example above, so that the readme cannot drift from code that
 // is compiled and checked.

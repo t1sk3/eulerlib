@@ -1,4 +1,4 @@
-// Project Euler solutions written with the v4 API. Every Example's answer is
+// Project Euler solutions written with eulerlib. Every Example's answer is
 // also checked against a brute-force reference in TestEulerAgainstBruteForce,
 // so the expected outputs are computed, not copied from somewhere.
 package eulerlib_test
@@ -97,9 +97,9 @@ func Example_euler45() {
 	// Output: 1533776805
 }
 
-// The "Working with streams" snippets from the README.
+// A tour of iterators and streams.
 func Example_streams() {
-	// Infinite prime stream, bounded with TakeWhile.
+	// Endless primes, bounded with TakeWhile.
 	fmt.Println(stream.FromSeq(primes.All[int]()).TakeWhile(stream.LessThan(30)).ToSlice())
 
 	// Factors is an iter.Seq2: range over it, or collect it into a map.

@@ -69,6 +69,22 @@ fmt.Println(stream.FromSeq(primes.All[int]()).TakeWhile(stream.LessThan(30)).ToS
 fmt.Println(stream.FromSeq(fibonacci.All[uint8]()).FindLast().OrZero()) // the largest that fits
 ```
 
+Longer pipelines are where a stream pays off. Each step is lazy, so this reads only as many primes as it needs:
+
+```go
+// Which twin primes add up to a perfect square? The first four sums:
+sums := stream.FromSeq(primes.All[int]()).
+	Window(2).
+	Filter(func(w []int) bool { return w[1]-w[0] == 2 }).
+	Map(func(w []int) int { return w[0] + w[1] }).
+	Filter(numtheory.IsSquare[int]).
+	Limit(4).
+	ToSlice()
+fmt.Println(sums)
+```
+
+More of these are in [example_streams_test.go](example_streams_test.go).
+
 For an `iter.Seq2`, such as `Factors` or `Farey`, `stream.FromSeq2` gives a stream of `pair.Pair` values.
 
 Functions that may have no result return `(value, ok)`, as a map lookup does. `optional.OfOk` turns that into a go-utils `Optional`:
