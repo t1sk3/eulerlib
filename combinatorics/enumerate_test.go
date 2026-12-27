@@ -5,17 +5,18 @@ import (
 	"testing"
 
 	"github.com/t1sk3/eulerlib/v5/internal/testutil"
+	"github.com/t1sk3/go-utils/stream"
 )
 
 func TestKPermutations(t *testing.T) {
-	got := KPermutations([]string{"a", "b", "c"}, 2).ToSlice()
+	got := slices.Collect(KPermutations([]string{"a", "b", "c"}, 2))
 	want := [][]string{{"a", "b"}, {"a", "c"}, {"b", "a"}, {"b", "c"}, {"c", "a"}, {"c", "b"}}
 	if !slices.EqualFunc(got, want, slices.Equal[[]string]) {
 		t.Errorf("KPermutations = %v", got)
 	}
 	items := []int{3, 1, 4, 1, 5}
 	for k := -1; k <= 6; k++ {
-		all := KPermutations(items, k).ToSlice()
+		all := slices.Collect(KPermutations(items, k))
 		want := 0
 		if k >= 0 && k <= 5 {
 			want = 1
@@ -33,8 +34,8 @@ func TestKPermutations(t *testing.T) {
 		}
 	}
 	// With k = n it is LexPermutations for distinct sorted items.
-	a := KPermutations([]int{1, 2, 3, 4}, 4).ToSlice()
-	b := LexPermutations([]int{1, 2, 3, 4}).ToSlice()
+	a := slices.Collect(KPermutations([]int{1, 2, 3, 4}, 4))
+	b := slices.Collect(LexPermutations([]int{1, 2, 3, 4}))
 	if !slices.EqualFunc(a, b, slices.Equal[[]int]) {
 		t.Error("KPermutations(n, n) is not in lexicographic order")
 	}
@@ -46,7 +47,7 @@ func TestKPermutations(t *testing.T) {
 }
 
 func TestCombinationsWithReplacement(t *testing.T) {
-	got := CombinationsWithReplacement([]string{"a", "b"}, 2).ToSlice()
+	got := slices.Collect(CombinationsWithReplacement([]string{"a", "b"}, 2))
 	if !slices.EqualFunc(got, [][]string{{"a", "a"}, {"a", "b"}, {"b", "b"}}, slices.Equal[[]string]) {
 		t.Errorf("CombinationsWithReplacement = %v", got)
 	}
@@ -56,7 +57,7 @@ func TestCombinationsWithReplacement(t *testing.T) {
 			items[i] = i
 		}
 		for k := -1; k <= 5; k++ {
-			all := CombinationsWithReplacement(items, k).ToSlice()
+			all := slices.Collect(CombinationsWithReplacement(items, k))
 			want := int64(0)
 			switch {
 			case k == 0:
@@ -79,7 +80,7 @@ func TestCombinationsWithReplacement(t *testing.T) {
 }
 
 func TestPartitions(t *testing.T) {
-	got := Partitions(4).ToSlice()
+	got := slices.Collect(Partitions(4))
 	if !slices.EqualFunc(got, [][]int{{4}, {3, 1}, {2, 2}, {2, 1, 1}, {1, 1, 1, 1}}, slices.Equal[[]int]) {
 		t.Errorf("Partitions(4) = %v", got)
 	}
@@ -87,7 +88,7 @@ func TestPartitions(t *testing.T) {
 	for n := 0; n <= 30; n++ {
 		count := 0
 		var prev []int
-		for p := range Partitions(n).All() {
+		for p := range Partitions(n) {
 			sum := 0
 			for i, v := range p {
 				sum += v
@@ -105,7 +106,7 @@ func TestPartitions(t *testing.T) {
 			t.Errorf("Partitions(%d): %d, want %s", n, count, table[n])
 		}
 	}
-	if Partitions(-1).Count() != 0 || len(Partitions(0).ToSlice()[0]) != 0 {
+	if stream.FromSeq(Partitions(-1)).Count() != 0 || len(slices.Collect(Partitions(0))[0]) != 0 {
 		t.Error("Partitions edge cases")
 	}
 	testutil.Reusable(t, Partitions(8), -1)

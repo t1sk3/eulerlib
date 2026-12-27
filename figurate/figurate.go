@@ -1,6 +1,6 @@
 // Package figurate provides polygonal (figurate) numbers: triangular,
 // square, pentagonal, hexagonal and general s-gonal numbers, exact tests
-// for them, and streams of them.
+// for them, and iterators over them.
 //
 // The n-th s-gonal number is P(s, n) = ((s-2)n² - (s-4)n) / 2, so the
 // triangular numbers are P(3, n), the squares P(4, n), and so on. The Is*
@@ -8,13 +8,12 @@
 package figurate
 
 import (
+	"iter"
 	"math/big"
 	"math/bits"
 
 	"github.com/t1sk3/eulerlib/v5/internal/mathx"
 	"github.com/t1sk3/go-utils/core/constraints"
-	"github.com/t1sk3/go-utils/core/optional"
-	"github.com/t1sk3/go-utils/stream"
 )
 
 // NthTriangular returns n(n+1)/2.
@@ -105,27 +104,27 @@ func discRoot[E constraints.Integer](n E, k uint64) (uint64, bool) {
 
 // Triangulars returns 1, 3, 6, 10, ..., ending at the largest triangular
 // number that fits in E.
-func Triangulars[E constraints.Integer]() stream.Stream[E] { return Polygonals(E(3)) }
+func Triangulars[E constraints.Integer]() iter.Seq[E] { return Polygonals(E(3)) }
 
 // Squares returns 1, 4, 9, 16, ..., ending at the largest square that fits
 // in E.
-func Squares[E constraints.Integer]() stream.Stream[E] { return Polygonals(E(4)) }
+func Squares[E constraints.Integer]() iter.Seq[E] { return Polygonals(E(4)) }
 
 // Pentagonals returns 1, 5, 12, 22, ..., ending at the largest pentagonal
 // number that fits in E.
-func Pentagonals[E constraints.Integer]() stream.Stream[E] { return Polygonals(E(5)) }
+func Pentagonals[E constraints.Integer]() iter.Seq[E] { return Polygonals(E(5)) }
 
 // Hexagonals returns 1, 6, 15, 28, ..., ending at the largest hexagonal
 // number that fits in E.
-func Hexagonals[E constraints.Integer]() stream.Stream[E] { return Polygonals(E(6)) }
+func Hexagonals[E constraints.Integer]() iter.Seq[E] { return Polygonals(E(6)) }
 
 // Polygonals returns the s-gonal numbers P(s, 1), P(s, 2), ... in order,
 // ending at the largest one that fits in E. It panics if s < 3.
-func Polygonals[E constraints.Integer](s E) stream.Stream[E] {
+func Polygonals[E constraints.Integer](s E) iter.Seq[E] {
 	if s < 3 {
 		panic("figurate: polygonal numbers need s >= 3")
 	}
-	return stream.FromSeq(func(yield func(E) bool) {
+	return func(yield func(E) bool) {
 		maxE := mathx.MaxOf[E]()
 		// P(s, n+1) = P(s, n) + (s-2)n + 1.
 		v, n := E(1), E(1)
@@ -143,7 +142,7 @@ func Polygonals[E constraints.Integer](s E) stream.Stream[E] {
 			v += d
 			n++
 		}
-	})
+	}
 }
 
 // polygonal returns P(s, k) for s >= 3, and whether it fits in a uint64.
@@ -165,17 +164,17 @@ func polygonal(s, k uint64) (uint64, bool) {
 	return f, hi == 0
 }
 
-// PolygonalIndex returns the k >= 0 with NthPolygonal(s, k) == n, or an
-// empty Optional if n is not an s-gonal number (or is negative):
-// PolygonalIndex(3, 10) is 4, because 10 is the fourth triangular number.
+// PolygonalIndex returns the k >= 0 with NthPolygonal(s, k) == n. ok is
+// false if n is not an s-gonal number (or is negative):
+// PolygonalIndex(3, 10) is (4, true), because 10 is the fourth triangular number.
 // The index of 0 is 0 and the index of 1 is 1, for every s. It is exact
 // for every value of E, and panics if s < 3.
-func PolygonalIndex[E constraints.Integer](s, n E) optional.Optional[E] {
+func PolygonalIndex[E constraints.Integer](s, n E) (k E, ok bool) {
 	if s < 3 {
 		panic("figurate: polygonal numbers need s >= 3")
 	}
 	if n < 0 {
-		return optional.Empty[E]()
+		return 0, false
 	}
 	us, un := uint64(s), uint64(n)
 	// P(s, k) is about (s-2)k²/2, so k is within a step or two of
@@ -188,17 +187,18 @@ func PolygonalIndex[E constraints.Integer](s, n E) optional.Optional[E] {
 		d := new(big.Int).SetUint64(un)
 		est = d.Sqrt(d.Lsh(d, 1)).Uint64()
 	}
-	for k := max(est, 2) - 2; k <= est+2; k++ {
-		if p, ok := polygonal(us, k); ok && p == un {
-			return optional.Of(E(k))
+	for i := max(est, 2) - 2; i <= est+2; i++ {
+		if p, fits := polygonal(us, i); fits && p == un {
+			return E(i), true
 		}
 	}
-	return optional.Empty[E]()
+	return 0, false
 }
 
 // IsPolygonal reports whether n = P(s, k) for some k >= 0: the general
 // form of IsTriangular, IsPentagonal and IsHexagonal (Project Euler #61).
 // It is exact for every value of E, and panics if s < 3.
 func IsPolygonal[E constraints.Integer](s, n E) bool {
-	return PolygonalIndex(s, n).IsPresent()
+	_, ok := PolygonalIndex(s, n)
+	return ok
 }

@@ -1,10 +1,14 @@
 package pythagoras
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/t1sk3/go-utils/stream"
+)
 
 func BenchmarkPrimitiveTriplets(b *testing.B) {
 	for b.Loop() {
-		_ = PrimitiveTriplets(100_000).Count()
+		_ = stream.FromSeq(PrimitiveTriplets(100_000)).Count()
 	}
 }
 
